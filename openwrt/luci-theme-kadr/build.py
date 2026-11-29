@@ -9,7 +9,7 @@ import sys
 import tarfile
 import time
 
-VERSION = "1.7.3"
+VERSION = "1.7.4"
 RELEASE = "1"
 EDITIONS = {
     "lite": {
@@ -228,7 +228,31 @@ def build_tarball(ed, files, outdir):
     return path
 
 
-def write_latest(ed, outdir, ipk, apk):
+def label():
+    return VERSION if int(RELEASE) <= 1 else f"{VERSION} hotfix {int(RELEASE) - 1}"
+
+
+def notes():
+    with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+        text = f.read()
+    m = re.search(r"^### " + re.escape(label()) + r"\n(.*?)(?=^#{2,3} |\Z)", text, re.S | re.M)
+    out = {"full": [], "lite": []}
+    for line in (m.group(1).splitlines() if m else []):
+        if not line.startswith("- "):
+            continue
+        item = re.sub(r"[*`]", "", line[2:]).strip()
+        full = item.startswith("Полная: ")
+        if full:
+            item = item[len("Полная: "):]
+            item = item[:1].upper() + item[1:]
+        first = re.split(r"(?<=[.!?])\s", item, maxsplit=1)[0].rstrip(".")
+        out["full"].append(first)
+        if not full:
+            out["lite"].append(first)
+    return {k: " · ".join(v) for k, v in out.items()}
+
+
+def write_latest(ed, outdir, ipk, apk, note):
     NAME = ed["name"]
     def sha256(path):
         with open(path, "rb") as f:
@@ -241,6 +265,8 @@ def write_latest(ed, outdir, ipk, apk):
         f"ipk={os.path.basename(ipk)}",
         f"ipk_sha256={sha256(ipk)}",
     ]
+    if note:
+        lines.append("note=" + note.replace("\n", " "))
     path = os.path.join(outdir, f"{NAME}.latest")
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
@@ -257,6 +283,9 @@ def check_versions():
         problems.append(f"header.ut: kadr_version must be '{VERSION}-r{RELEASE}'")
     if f"PKG_VERSION:={VERSION}\n" not in makefile:
         problems.append(f"Makefile: PKG_VERSION must be {VERSION}")
+    with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+        if not re.search(r"^### " + re.escape(label()) + r"$", f.read(), re.M):
+            problems.append(f"README.md: no «### {label()}» section in «Что нового»")
     if problems:
         sys.exit("\n".join(problems))
 
@@ -277,10 +306,11 @@ def main():
     check_waves()
     outdir = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(HERE, "..", "..", "releases"))
     os.makedirs(outdir, exist_ok=True)
+    note = notes()
     for key, ed in EDITIONS.items():
         files = layout(key)
         ipk, apk, tarball = build_ipk(ed, files, outdir), build_apk(ed, files, outdir), build_tarball(ed, files, outdir)
-        for p in (ipk, apk, tarball, write_latest(ed, outdir, ipk, apk)):
+        for p in (ipk, apk, tarball, write_latest(ed, outdir, ipk, apk, note[key])):
             print(p, os.path.getsize(p))
 
 

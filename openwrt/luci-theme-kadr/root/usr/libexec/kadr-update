@@ -66,6 +66,7 @@ check() {
 	cur=$(installed)
 	echo "installed=$cur"
 	echo "latest=$latest"
+	printf 'note=%s\n' "$(field note)"
 	if newer "$latest" "$cur"; then
 		echo "update=1"
 	else

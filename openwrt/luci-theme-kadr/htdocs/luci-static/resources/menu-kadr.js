@@ -66,7 +66,10 @@ function isNewer(a, b) {
 }
 
 function verLabel(v) {
-	return String(v || '').replace(/-r[01]$/, '');
+	const m = String(v || '').match(/^(.*?)-r(\d+)$/);
+	if (!m)
+		return String(v || '');
+	return +m[2] > 1 ? '%s hotfix %d'.format(m[1], +m[2] - 1) : m[1];
 }
 
 function parseLines(text) {
@@ -277,8 +280,12 @@ return baseclass.extend({
 				bugs: this.switcher('kadr-bugs-label', 'bugs'),
 				bugWalk: this.switcher('kadr-walk-label', 'bugWalk'),
 				bugVerse: this.switcher('kadr-meme-label', 'bugVerse', () => this.toggleVerse()),
-				bugSound: this.switcher('kadr-sound-label', 'bugSound')
+				bugSound: this.switcher('kadr-sound-label', 'bugSound'),
+				bugNet: this.switcher('kadr-net-label', 'bugNet')
 			});
+			this.switches.bugNet.setAttribute('aria-describedby', 'kadr-net-sub');
+			this.netSub = E('small', { 'class': 'kadr-opt-sub', 'id': 'kadr-net-sub' });
+			this.netRow = E('div', { 'class': 'kadr-opt' }, [ E('span', {}, [ E('span', { 'id': 'kadr-net-label' }, [ 'Настоящее отключение связи' ]), this.netSub ]), this.switches.bugNet ]);
 			this.switches.bugVerse.setAttribute('aria-describedby', 'kadr-meme-sub');
 			this.memeSub = E('small', { 'class': 'kadr-opt-sub', 'id': 'kadr-meme-sub' });
 			this.memeRow = E('div', { 'class': 'kadr-opt', 'title': 'Прораб, Улыбака, Нубик и Волкочервь. При первом включении начинается стройка турелей ровно на сутки' }, [ E('span', {}, [ E('span', { 'id': 'kadr-meme-label' }, [ 'Метавселенная жуков' ]), this.memeSub ]), this.switches.bugVerse ]);
@@ -296,6 +303,7 @@ return baseclass.extend({
 					E('div', { 'class': 'kadr-opt' }, [ E('span', { 'id': 'kadr-walk-label' }, [ 'Ходят по кнопкам' ]), this.switches.bugWalk ]),
 					this.memeRow,
 					this.modeRow,
+					this.netRow,
 					this.soundRow,
 					this.countRow,
 					this.lookRow
@@ -465,6 +473,9 @@ return baseclass.extend({
 		this.countRow.setAttribute('aria-disabled', state.bugs || state.bugWalk ? 'false' : 'true');
 		this.modeRow.hidden = !(state.bugVerse || state.bugMode);
 		this.modeRow.setAttribute('aria-disabled', (state.bugs || state.bugWalk) && state.bugVerse ? 'false' : 'true');
+		this.netRow.hidden = state.bugMode !== 'hard';
+		this.netRow.setAttribute('aria-disabled', (state.bugs || state.bugWalk) && state.bugVerse ? 'false' : 'true');
+		this.netSub.textContent = state.bugNet ? 'РКН по-настоящему выключает VPN или интернет на время атаки' : 'Роутер не трогается: РКН глушит связь только в игре';
 		this.syncMeta();
 	},
 
@@ -808,7 +819,7 @@ return baseclass.extend({
 
 		fs.exec(UPDATE_TOOL, [ 'check' ]).then((res) => {
 			const r = parseLines(res.stdout);
-			this.saveUpdate(r.error ? { t: Date.now(), error: r.error } : { t: Date.now(), installed: r.installed, latest: r.latest });
+			this.saveUpdate(r.error ? { t: Date.now(), error: r.error } : { t: Date.now(), installed: r.installed, latest: r.latest, note: r.note || '' });
 		}, (err) => {
 			this.saveUpdate({ t: Date.now(), error: rpcError(err), sid: L.env.sessionid });
 		}).then(() => {
@@ -1027,6 +1038,7 @@ return baseclass.extend({
 		const code = v.error || u.error;
 		let title = cur ? 'Кадр %s'.format(cur) : 'Кадр';
 		let sub = [ 'Проверяю раз в 12 часов' ];
+		let note = '';
 		let btn = this.updButton('Проверить', () => this.checkUpdate(true));
 
 		if (mode === 'checking') {
@@ -1038,6 +1050,7 @@ return baseclass.extend({
 		}
 		else if (mode === 'available') {
 			title = 'Вышла версия %s'.format(verLabel(u.latest));
+			note = u.note || '';
 			sub = [ 'Сейчас стоит %s · '.format(cur), E('a', { 'href': CHANGES_URL, 'target': '_blank', 'rel': 'noreferrer', 'click': (ev) => ev.stopPropagation() }, [ 'Что нового' ]) ];
 			btn = this.updButton('Обновить', () => this.startUpdate(), true);
 		}
@@ -1061,7 +1074,7 @@ return baseclass.extend({
 		this.updBox.setAttribute('data-state', mode);
 		L.dom.content(this.updBox, [
 			E('span', { 'class': 'kadr-upd-ic', 'aria-hidden': 'true' }),
-			E('span', { 'class': 'kadr-upd-tx' }, [ E('strong', {}, [ title ]), E('small', {}, sub) ]),
+			E('span', { 'class': 'kadr-upd-tx' }, [ E('strong', {}, [ title ]), note ? E('small', { 'class': 'kadr-upd-note' }, [ note ]) : null, E('small', {}, sub) ]),
 			btn
 		]);
 	},
