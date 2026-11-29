@@ -1068,7 +1068,7 @@
 		legsSide(c, sp, ph, R, false, G.base);
 	}
 
-	var state = { bugs: false, bugWalk: false, bugLook: 'color', bugVerse: false, bugMode: '', bugCount: 'normal', bugSound: true };
+	var state = { bugs: false, bugWalk: false, bugLook: 'color', bugVerse: false, bugMode: '', bugCount: 'normal', bugSound: true, bugNet: false };
 	var SELF = D.currentScript && D.currentScript.src ? D.currentScript.src : '';
 	var BUILD_KEY = 'kadr-luci-build', DAY = 864e5, metaLoading = false, raidLoading = false, kills = 0, squashed = 0;
 	var DENSITY = { few: .5, normal: 1, many: 2 };
@@ -1967,7 +1967,7 @@
 	function update(s) {
 		var first = !booted, memeWas = state.bugVerse;
 		booted = true;
-		state = { bugs: !!s.bugs, bugWalk: !!s.bugWalk, bugLook: s.bugLook || 'color', bugVerse: !!s.bugVerse, bugMode: s.bugMode || '', bugCount: s.bugCount || 'normal', bugSound: s.bugSound !== false };
+		state = { bugs: !!s.bugs, bugWalk: !!s.bugWalk, bugLook: s.bugLook || 'color', bugVerse: !!s.bugVerse, bugMode: s.bugMode || '', bugCount: s.bugCount || 'normal', bugSound: s.bugSound !== false, bugNet: s.bugNet === true };
 		if (state.bugVerse && state.bugMode === 'hard')
 			loadRaid();
 		if (g.KadrRaid)

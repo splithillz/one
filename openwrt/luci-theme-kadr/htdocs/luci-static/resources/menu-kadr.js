@@ -1074,7 +1074,7 @@ return baseclass.extend({
 		this.updBox.setAttribute('data-state', mode);
 		L.dom.content(this.updBox, [
 			E('span', { 'class': 'kadr-upd-ic', 'aria-hidden': 'true' }),
-			E('span', { 'class': 'kadr-upd-tx' }, [ E('strong', {}, [ title ]), note ? E('small', { 'class': 'kadr-upd-note' }, [ note ]) : null, E('small', {}, sub) ]),
+			E('span', { 'class': 'kadr-upd-tx' }, [ E('strong', {}, [ title ]) ].concat(note ? [ E('small', { 'class': 'kadr-upd-note' }, [ note ]) ] : [], [ E('small', {}, sub) ])),
 			btn
 		]);
 	},
