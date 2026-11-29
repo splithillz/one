@@ -265,8 +265,12 @@ textarea {
 
 .control-group > input + :not(input):not(select),
 .control-group > select + :not(input):not(select) {
-	margin-left: calc(-.2em + -2px);
 	border-radius: 0 3px 3px 0;
+}
+
+.control-group > input + :not(input):not(select):where(:not(.btn, .cbi-button)),
+.control-group > select + :not(input):not(select):where(:not(.btn, .cbi-button)) {
+	margin-left: calc(-.2em + -2px);
 	padding: 0 6px;
 }
 
@@ -1431,11 +1435,11 @@ footer ul.breadcrumb {
 	flex-wrap: wrap;
 }
 
-.modal > .button-row > button:not(:last-of-type) {
+.modal > .button-row > button:not(:last-of-type):where(:not(.btn, .cbi-button)) {
 	margin-right: .5em;
 }
 
-.modal > .button-row > button:first-of-type {
+.modal > .button-row > button:first-of-type:where(:not(.btn, .cbi-button)) {
 	margin-right: auto;
 }
 
@@ -1899,18 +1903,6 @@ body.modal-overlay-active #modal_overlay {
 	box-shadow: none;
 }
 
-.btn.large {
-	font-size: 15px;
-	line-height: normal;
-	padding: 9px 14px 9px;
-	border-radius: 6px;
-}
-
-.btn.small {
-	padding: 7px 9px 7px;
-	font-size: 11px;
-}
-
 .close {
 	float: right;
 	color: #000;
@@ -1958,7 +1950,7 @@ body.modal-overlay-active #modal_overlay {
 	margin: .25em 0;
 }
 
-.alert-message button {
+.alert-message button:where(:not(.btn, .cbi-button)) {
 	margin: .25em 0;
 }
 
@@ -2093,6 +2085,10 @@ table table td,
 .td.cbi-section-actions > :not(.cbi-dropdown) > *,
 .td.cbi-section-actions > * > form > * {
 	flex: 1 1 4em;
+}
+
+.td.cbi-section-actions > :not(.cbi-dropdown) > :where(:not(.btn, .cbi-button)),
+.td.cbi-section-actions > * > form > :where(:not(.btn, .cbi-button)) {
 	margin: 0 1px;
 }
 
@@ -2509,7 +2505,7 @@ div.cbi-value var.cbi-tooltip-container,
 	border-bottom: 1px solid #ccc;
 }
 
-.cbi-filebrowser .cbi-button-positive {
+.cbi-filebrowser .cbi-button-positive:where(:not(.btn, .cbi-button)) {
 	margin-right: .25em;
 }
 
@@ -2537,7 +2533,7 @@ div.cbi-value var.cbi-tooltip-container,
 	text-align: right;
 }
 
-.cbi-filebrowser > ul > li > div:last-child > button {
+.cbi-filebrowser > ul > li > div:last-child > button:where(:not(.btn, .cbi-button)) {
 	padding: .125em .25em;
 	margin: 1px 0 1px .25em;
 }
@@ -2552,8 +2548,11 @@ div.cbi-value var.cbi-tooltip-container,
 }
 
 .cbi-filebrowser .upload > * {
-	margin: .125em;
 	flex: 1;
+}
+
+.cbi-filebrowser .upload > :where(:not(.btn, .cbi-button)) {
+	margin: .125em;
 }
 
 .cbi-filebrowser .upload > .btn {

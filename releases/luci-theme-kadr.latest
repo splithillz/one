@@ -1,6 +1,6 @@
-version=1.7.4-r1
-apk=luci-theme-kadr-1.7.4-r1.apk
-apk_sha256=73323757ceda7e5a0c4f3a526b4d1a09b84f69448c517aa00c374c2a76541581
-ipk=luci-theme-kadr_1.7.4-r1_all.ipk
-ipk_sha256=54bd78e867af6b5dc1a0374217b59cfc4a4d3df2aeec92213bc70f6e657e696c
-note=В панели при обновлении видно, что в нём нового, а хотфиксы подписаны как «1.7.4 hotfix 1»
+version=1.7.5-r1
+apk=luci-theme-kadr-1.7.5-r1.apk
+apk_sha256=083e8886e2cc46a4416aeb0831830088967e5fc0fead1b13733ac024777362ac
+ipk=luci-theme-kadr_1.7.5-r1_all.ipk
+ipk_sha256=96ce5a95639f4c6948de7e54556b5c89b1a9196c73812d1120d6332bb96eb618
+note=Значки на кнопках плагинов снова видны
