@@ -286,7 +286,9 @@ return baseclass.extend({
 			this.lookRow = E('div', { 'class': 'kadr-opt wide' }, [ E('span', { 'id': 'kadr-look-label' }, [ 'Вид жуков' ]), this.segs.bugLook ]);
 			this.countRow = E('div', { 'class': 'kadr-opt wide' }, [ E('span', { 'id': 'kadr-count-label' }, [ 'Сколько жуков' ]), this.segs.bugCount ]);
 			this.segs.bugMode = this.segment('kadr-mode-label', 'bugMode', [ [ 'normal', 'Нормальная' ], [ 'hard', 'Хардкор' ] ], (id) => this.pickMode(id));
-			this.modeRow = E('div', { 'class': 'kadr-opt wide' }, [ E('span', { 'id': 'kadr-mode-label' }, [ 'Сложность' ]), this.segs.bugMode ]);
+			this.segs.bugMode.setAttribute('aria-describedby', 'kadr-mode-sub');
+			this.modeSub = E('small', { 'class': 'kadr-opt-sub', 'id': 'kadr-mode-sub' });
+			this.modeRow = E('div', { 'class': 'kadr-opt wide' }, [ E('span', {}, [ E('span', { 'id': 'kadr-mode-label' }, [ 'Сложность' ]), this.modeSub ]), this.segs.bugMode ]);
 			parts.push(
 				E('span', { 'class': 'kadr-tiles-group kadr-opts-title' }, [ 'Жуки' ]),
 				E('div', { 'class': 'kadr-opts' }, [
@@ -462,7 +464,7 @@ return baseclass.extend({
 		this.memeRow.setAttribute('aria-disabled', state.bugs || state.bugWalk ? 'false' : 'true');
 		this.countRow.setAttribute('aria-disabled', state.bugs || state.bugWalk ? 'false' : 'true');
 		this.modeRow.hidden = !(state.bugVerse || state.bugMode);
-		this.modeRow.setAttribute('aria-disabled', state.bugs || state.bugWalk ? 'false' : 'true');
+		this.modeRow.setAttribute('aria-disabled', (state.bugs || state.bugWalk) && state.bugVerse ? 'false' : 'true');
 		this.syncMeta();
 	},
 
@@ -707,6 +709,27 @@ return baseclass.extend({
 
 		this.memeSub.textContent = text;
 		this.soundRow.hidden = !(p >= 0 && p < 1);
+		this.modeSub.textContent = this.bossText(state, p);
+	},
+
+	bossText(state, p) {
+		if (!(state.bugs || state.bugWalk))
+			return 'Жуки выключены — боссы не приходят';
+		if (!state.bugVerse)
+			return 'Метавселенная выключена — боссы не приходят';
+		if (state.bugMode !== 'hard')
+			return 'Боссов нет: на нормальной только турели и жуки';
+		if (p < 1)
+			return 'Боссы придут, когда достроятся турели';
+		let next = 0;
+		try {
+			next = +(JSON.parse(window.localStorage.getItem(RAID_KEY)) || {}).next || 0;
+		}
+		catch (e) {}
+		const left = Math.ceil((next - Date.now()) / 6e4);
+		if (left <= 0)
+			return 'Босс рядом: бой начнётся с первого клика по странице';
+		return 'Следующий босс через %d ч %d мин'.format(Math.floor(left / 60), left % 60);
 	},
 
 	loadUpdate() {

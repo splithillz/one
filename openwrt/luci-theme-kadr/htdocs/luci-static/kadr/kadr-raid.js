@@ -579,7 +579,7 @@
 					});
 					acts.appendChild(b);
 				});
-				if (opt.cancel) {
+				if (opt.cancel && !opt.esc) {
 					var c = E('button', 'kadr-dlg-skip', [ 'Не сейчас' ], { type: 'button' });
 					c.addEventListener('click', function (ev) {
 						ev.stopPropagation();
@@ -664,7 +664,7 @@
 				return say('ilkin', [
 					'Хардкор — режим повышенного взаимодействия. Во время боёв будут временные неудобства: муть на экране, отключения связи, окна-предупреждения.',
 					{ t: 'Зато рейд-боссы, магазин прокачки и головы боссов в копилку. Для полного погружения рекомендую.', choices: [ { label: 'Включить хардкор', value: 'hard', primary: true }, { label: 'Остаться на нормальной', value: 'normal' } ] }
-				], { modal: true, hq: true, cancel: true });
+				], { modal: true, hq: true, cancel: true, esc: true });
 			return say('ilkin', [
 				'Здорово! Я Илькин, карась-маслач. Добро пожаловать в штаб Буффало.',
 				'Жуки лезут из метавселенной, а мы держим оборону. Турели уже ждут стройки.',
@@ -2364,12 +2364,7 @@
 		}
 	}
 
-	var AC = { taps: [], moves: 0, lockUntil: 0, warned: false, tok: 25, tokT: 0 };
-
-	D.addEventListener('pointermove', function (ev) {
-		if (ev.isTrusted)
-			AC.moves++;
-	}, { passive: true });
+	var AC = { taps: [], lockUntil: 0, warned: false, tok: 25, tokT: 0 };
 
 	function lock() {
 		AC.lockUntil = g.performance.now() + 5000;
@@ -2380,32 +2375,27 @@
 	}
 
 	function note(ev, b) {
-		var t = g.performance.now(), ts = ev.timeStamp > 0 && Math.abs(ev.timeStamp - t) < 1000 ? ev.timeStamp : t, moved = AC.moves > 0;
-		AC.moves = 0;
-		AC.taps.push({ t: t, ts: ts, x: ev.clientX, y: ev.clientY, moved: moved, mouse: ev.pointerType === 'mouse', bx: b.x, by: b.y, ok: false });
+		var t = g.performance.now(), ts = ev.timeStamp > 0 && Math.abs(ev.timeStamp - t) < 1000 ? ev.timeStamp : t;
+		AC.taps.push({ t: t, ts: ts, x: ev.clientX, y: ev.clientY, mouse: ev.pointerType === 'mouse', bx: b.x, by: b.y, ok: false });
 		AC.taps = AC.taps.filter(function (p) { return t - p.t < 8000; });
 		if (t < AC.lockUntil)
 			return;
-		var tp = AC.taps.slice(-16);
-		if (tp.length === 16) {
+		var tp = AC.taps.slice(-24);
+		if (tp.length === 24) {
 			var iv = [];
 			for (var i = 1; i < tp.length; i++)
 				iv.push(tp[i].ts - tp[i - 1].ts);
-			var mean = iv.reduce(function (a, v) { return a + v; }, 0) / iv.length, sd = Math.sqrt(iv.reduce(function (a, v) { return a + (v - mean) * (v - mean); }, 0) / iv.length);
-			if (mean < 260 && sd / mean < .05)
+			var med = iv.slice().sort(function (a, c) { return a - c; })[iv.length >> 1];
+			if (med < 260 && iv.filter(function (v) { return Math.abs(v - med) <= 3; }).length >= iv.length * .7)
 				return lock();
 		}
 		var win = AC.taps.filter(function (p) { return t - p.t < 3000; });
-		if (win.length < 8)
+		if (win.length < 8 || win.some(function (p) { return p.mouse; }))
 			return;
 		var xs = win.map(function (p) { return p.x; }), ys = win.map(function (p) { return p.y; }), r = bossBox(b).r;
 		var travel = Math.max.apply(null, win.map(function (p) { return Math.hypot(p.bx - win[0].bx, p.by - win[0].by); }));
-		if (travel < r)
-			return;
-		if (Math.max.apply(null, xs) - Math.min.apply(null, xs) < 3 && Math.max.apply(null, ys) - Math.min.apply(null, ys) < 3)
-			return lock();
-		if (win.every(function (p) { return p.mouse && !p.moved; }))
-			return lock();
+		if (travel >= r && Math.max.apply(null, xs) - Math.min.apply(null, xs) < 3 && Math.max.apply(null, ys) - Math.min.apply(null, ys) < 3)
+			lock();
 	}
 
 	function allow() {
