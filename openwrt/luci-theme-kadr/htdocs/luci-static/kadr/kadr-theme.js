@@ -90,7 +90,8 @@
 			bugVerse: s.bugVerse === true,
 			bugMode: s.bugMode === 'hard' || s.bugMode === 'normal' ? s.bugMode : '',
 			bugCount: COUNTS.indexOf(s.bugCount) > -1 ? s.bugCount : 'normal',
-			bugSound: s.bugSound !== false
+			bugSound: s.bugSound !== false,
+			bugNet: s.bugNet === true
 		};
 	}
 

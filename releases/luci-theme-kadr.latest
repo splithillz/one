@@ -1,5 +1,6 @@
-version=1.7.3-r1
-apk=luci-theme-kadr-1.7.3-r1.apk
-apk_sha256=42e9403da54a8996ba246d83910201f2ba00c30f3de2aa13380cb09c01db21de
-ipk=luci-theme-kadr_1.7.3-r1_all.ipk
-ipk_sha256=16295df2f7a257f6c1501e0b4f8f33169fe11dce53ed3b13e7a495ef3d44d3dc
+version=1.7.4-r1
+apk=luci-theme-kadr-1.7.4-r1.apk
+apk_sha256=73323757ceda7e5a0c4f3a526b4d1a09b84f69448c517aa00c374c2a76541581
+ipk=luci-theme-kadr_1.7.4-r1_all.ipk
+ipk_sha256=54bd78e867af6b5dc1a0374217b59cfc4a4d3df2aeec92213bc70f6e657e696c
+note=В панели при обновлении видно, что в нём нового, а хотфиксы подписаны как «1.7.4 hotfix 1»

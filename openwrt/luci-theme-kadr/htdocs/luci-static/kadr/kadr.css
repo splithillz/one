@@ -1252,6 +1252,14 @@ header .brand:active {
 	line-height: 1.35;
 }
 
+.kadr-upd-tx .kadr-upd-note {
+	display: -webkit-box;
+	overflow: hidden;
+	color: rgb(var(--k-tx));
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 5;
+}
+
 .kadr-upd-tx a {
 	color: rgb(var(--k-acc));
 	font-weight: 600;
