@@ -271,12 +271,12 @@
 		return { hx: pv[0], hy: pv[1], top: tp[1], tl: Math.hypot(tipx + back * k, tipy) };
 	}
 
-	function actionsLift() {
-		var out = 0;
+	function actionsLift(H, k) {
+		var out = 0, zone = H - (24 + 110) * k - 4;
 		Array.prototype.forEach.call(D.querySelectorAll('.cbi-page-actions, .actions'), function (el) {
 			var r = el.getBoundingClientRect();
-			if (r.width > 0 && r.height > 0 && g.getComputedStyle(el).position === 'sticky')
-				out = Math.max(out, r.height + 14);
+			if (r.width > 0 && r.height > 0 && r.bottom > zone && r.top < H && g.getComputedStyle(el).position === 'sticky')
+				out = Math.max(out, H - r.top + 6);
 		});
 		return out;
 	}
@@ -289,9 +289,9 @@
 		}
 		var k = Math.max(.62, Math.min(1, w.W / 1300)), span = 190 * k, low = w.W < 768 || w.H < 500;
 		var x = !low && gut > span + 24 ? gut / 2 - span / 2 + 44 * k : 58 * k;
-		if (w.t - liftAt > 2) {
+		if (w.t - liftAt > .3) {
 			liftAt = w.t;
-			lift = actionsLift();
+			lift = actionsLift(w.H, k);
 		}
 		liftNow = liftNow < 0 ? lift : liftNow + (lift - liftNow) * Math.min(1, (w.dt || 0) * 3);
 		var y = Math.round(w.H - 24 * k - liftNow - 4);

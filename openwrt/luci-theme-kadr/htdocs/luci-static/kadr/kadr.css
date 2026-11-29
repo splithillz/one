@@ -1992,29 +1992,36 @@ label > input[type="radio"] {
 	--on-color: var(--k-btn-fg);
 }
 
-html.kadr.kadr :is(.btn, .cbi-button) {
+:where(html.kadr) :is(.btn, .cbi-button) {
 	display: inline-flex;
-	align-items: center;
-	justify-content: center;
 	gap: 7px;
 	min-height: 40px;
 	height: auto;
 	margin: 0;
 	padding: 9px 16px;
+	font-size: 14.5px;
+	line-height: 20px;
+}
+
+html.kadr.kadr :is(.btn, .cbi-button) {
+	align-items: center;
+	justify-content: center;
 	border: 0;
 	border-radius: var(--k-r);
 	background: var(--k-btn-bg);
 	color: var(--k-btn-fg);
 	font-family: var(--font-sans);
-	font-size: 14.5px;
 	font-weight: 650;
-	line-height: 20px;
 	text-shadow: none;
 	text-decoration: none;
 	white-space: nowrap;
 	vertical-align: middle;
 	cursor: pointer;
 	box-shadow: var(--k-btn-ring);
+}
+
+html.kadr.kadr :is(.btn, .cbi-button) > svg {
+	flex-shrink: 0;
 }
 
 html.kadr.kadr :is(.btn, .cbi-button):is(:hover, :focus) {
@@ -2103,13 +2110,6 @@ html.kadr.kadr :is(.btn.primary, .btn.important, .cbi-button.important, .btn.cbi
 	--k-btn-ring: 0 10px 22px -14px rgb(var(--k-bad) / var(--k-glow));
 }
 
-.btn.small,
-.cbi-button.small {
-	min-height: 32px;
-	padding: 6px 12px;
-	font-size: 13.5px;
-}
-
 .control-group {
 	display: inline-flex;
 	flex-wrap: wrap;
@@ -2127,7 +2127,7 @@ html.kadr.kadr :is(.btn.primary, .btn.important, .cbi-button.important, .btn.cbi
 .actions {
 	position: sticky;
 	bottom: 12px;
-	z-index: 60;
+	z-index: 710;
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: flex-end;
@@ -2157,8 +2157,6 @@ html.kadr.kadr :is(.btn.primary, .btn.important, .cbi-button.important, .btn.cbi
 
 .cbi-dropdown.btn,
 .cbi-dropdown.cbi-button {
-	padding: 0;
-	gap: 0;
 	overflow: visible;
 }
 
@@ -2371,6 +2369,9 @@ html.kadr.kadr :is(.btn.primary, .btn.important, .cbi-button.important, .btn.cbi
 .cbi-dynlist > .add-item > button {
 	flex: 0 0 auto;
 	min-width: var(--k-h);
+}
+
+.cbi-dynlist > .add-item > button:not(.btn, .cbi-button) {
 	padding: 0 13px;
 	font-size: 18px;
 }
@@ -3213,7 +3214,7 @@ body:has(#modal_overlay > .modal.login) #modal_overlay {
 		text-overflow: clip;
 	}
 
-	html.kadr.kadr :is(.btn, .cbi-button) {
+	:where(html.kadr) :is(.btn, .cbi-button) {
 		min-height: 44px;
 	}
 

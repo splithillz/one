@@ -1699,7 +1699,7 @@
 	function candidates() {
 		var used = walkers.map(function (w) { return w.el; });
 		return Array.prototype.filter.call(D.querySelectorAll('.btn, .cbi-button'), function (el) {
-			if (used.indexOf(el) > -1 || el.closest('.kadr-sheet, #modal_overlay, header, .cbi-dropdown, #topmenu'))
+			if (used.indexOf(el) > -1 || el.closest('.kadr-sheet, #modal_overlay, header, .cbi-dropdown, #topmenu, .cbi-page-actions, .actions'))
 				return false;
 			var r = el.getBoundingClientRect();
 			return r.width >= 64 && r.height >= 26 && r.top > 70 && r.bottom < H && r.left >= 0 && r.right <= W;

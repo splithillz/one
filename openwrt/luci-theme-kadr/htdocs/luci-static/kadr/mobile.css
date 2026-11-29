@@ -363,7 +363,6 @@ header h3 a, header .brand {
 	.cbi-page-actions .cbi-button {
 		flex: 1;
 		margin: 1px !important;
-		line-height: 2em;
 	}
 
 	.cbi-page-actions .cbi-button-negative,
