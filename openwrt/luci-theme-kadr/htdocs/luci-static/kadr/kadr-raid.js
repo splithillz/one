@@ -865,7 +865,7 @@
 		c.restore();
 	}
 
-	var AUD = null, audWait = null, muted = false, hud = null, vpn = null, liftAt = -1e9, lift = 0, progress = -1, look = 'color';
+	var AUD = null, TRACKS = {}, TRACK = { anus: 'boss-anus.mp3' }, muted = false, hud = null, vpn = null, liftAt = -1e9, lift = 0, progress = -1, look = 'color';
 
 	try {
 		muted = g.localStorage.getItem('kadr-luci-raid-mute') === '1';
@@ -891,18 +891,33 @@
 		return rpcQ;
 	}
 
+	function track() {
+		return (F && TRACK[F.type]) || 'boss.mp3';
+	}
+
+	function hush(a) {
+		fade(a, 0, function () { a.pause(); });
+	}
+
 	function music(on) {
-		if (on && !muted) {
-			if (!AUD && !audWait)
-				audWait = fetch(DIR + 'boss.mp3' + VQ, { credentials: 'same-origin' }).then(function (r) { return r.blob(); }).then(function (b) {
-					AUD = new Audio(URL.createObjectURL(new Blob([ b ], { type: 'audio/mpeg' })));
-					AUD.loop = true;
-					AUD.volume = 0;
-					return AUD;
-				}).catch(function () { audWait = null; return null; });
-			(AUD ? Promise.resolve(AUD) : audWait).then(function (a) {
-				if (!a || !F)
+		if (on && !muted && F) {
+			var name = track();
+			if (AUD && AUD.__name !== name) {
+				hush(AUD);
+				AUD = null;
+			}
+			if (!TRACKS[name])
+				TRACKS[name] = fetch(DIR + name + VQ, { credentials: 'same-origin' }).then(function (r) { return r.blob(); }).then(function (b) {
+					var a = new Audio(URL.createObjectURL(new Blob([ b ], { type: 'audio/mpeg' })));
+					a.loop = true;
+					a.volume = 0;
+					a.__name = name;
+					return a;
+				}).catch(function () { delete TRACKS[name]; return null; });
+			TRACKS[name].then(function (a) {
+				if (!a || !F || muted || track() !== name)
 					return;
+				AUD = a;
 				var p = a.play();
 				if (p && p.catch)
 					p.catch(function () {});
@@ -910,7 +925,7 @@
 			});
 		}
 		else if (AUD)
-			fade(AUD, 0, function () { AUD.pause(); });
+			hush(AUD);
 	}
 
 	function fade(a, to, done) {
