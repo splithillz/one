@@ -69,7 +69,7 @@ function verLabel(v) {
 	const m = String(v || '').match(/^(.*?)-r(\d+)$/);
 	if (!m)
 		return String(v || '');
-	return +m[2] > 1 ? '%s hotfix %d'.format(m[1], +m[2] - 1) : m[1];
+	return +m[2] > 1 ? '%s hotfix\u00a0%d'.format(m[1], +m[2] - 1) : m[1];
 }
 
 function parseLines(text) {

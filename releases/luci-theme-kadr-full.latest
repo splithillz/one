@@ -1,6 +1,6 @@
 version=1.7.4-r1
 apk=luci-theme-kadr-full-1.7.4-r1.apk
-apk_sha256=75bf36271ee56a5998520c749b8db8c65e79ec24f9ae1edebb7cc2c927ef78df
+apk_sha256=6d8e53b39abb6168c7b542885157225036f008a8fb6dafff105ddd3c7793e936
 ipk=luci-theme-kadr-full_1.7.4-r1_all.ipk
-ipk_sha256=4dae0de8d0b8b14ddc0e14c81965226217d684b9e0a4a182d8980f75d315156c
+ipk_sha256=629158b8064c3d8a4170736016b0614ce5d1cefa4bb76ae87c549e830b39f072
 note=У Ануса своя музыка — «Изгнан» MCBuffalo · Настоящее отключение VPN и интернета у командира РКН — теперь отдельный тумблер в панели, по умолчанию выключен · В панели при обновлении видно, что в нём нового, а хотфиксы подписаны как «1.7.4 hotfix 1»
