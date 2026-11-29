@@ -380,6 +380,9 @@ html.kadr-rd .ipsTabs_item:active { transform: scale(.95); }
 html.kadr-rd .ipsTabs_activeItem, html.kadr-rd .ipsTabs_item[aria-selected="true"] { background: var(--k-acc-soft); color: var(--k-tx); }
 html.kadr-rd .ipsTabs_activeItem::after, html.kadr-rd .ipsTabs_item[aria-selected="true"]::after { display: none; }
 html.kadr-rd .ipsTabs_panels { border: 0; background: transparent; }
+html.kadr-rd :is(.ipsBox, .ipsWidget) :is(.ipsTabs_panel.ipsAreaBackground_reset, .ipsStream:not(.ipsGrid, .ipsStream_withTimeline) > .ipsStreamItem.ipsAreaBackground_reset) { background-color: transparent; }
+html.kadr-rd #elProfileActivityOverview { margin-top: 0; }
+html.kadr-rd #elProfileActivityOverview > .ipsStreamItem:first-child { padding-top: 0; }
 html.kadr-rd .ipsPagination > li > a, html.kadr-rd .ipsPagination > li > span { border-radius: 11px; min-width: 34px; height: 34px; line-height: 34px; padding: 0 10px; font-weight: 650; }
 html.kadr-rd .ipsPagination_active > a { background: var(--k-acc); color: var(--k-ink); }
 html.kadr-rd .ipsStreamItem_time {
