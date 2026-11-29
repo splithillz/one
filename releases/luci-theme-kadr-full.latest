@@ -1,6 +1,6 @@
-version=1.7.4-r2
-apk=luci-theme-kadr-full-1.7.4-r2.apk
-apk_sha256=7ee861adea854fa00282304b9efe6574012551f5e595a20edbd6c58c228edd4e
-ipk=luci-theme-kadr-full_1.7.4-r2_all.ipk
-ipk_sha256=ef9aca9c73dd63280fd5b838a15c3713c0bda7cee9435b941a76b7ef3a3ab69b
-note=Кумысник теперь тоже под «Изгнан», а «Сошла с ума» осталась у командира РКН
+version=1.7.4-r3
+apk=luci-theme-kadr-full-1.7.4-r3.apk
+apk_sha256=c8d9d62f82d0132adfd170cfba5e3c2b8fe6d628f019b3d641c08bab41793252
+ipk=luci-theme-kadr-full_1.7.4-r3_all.ipk
+ipk_sha256=9aac7cc0399448d77d3a18197265e8e49c1e9bad3470e38cded5fa11bdbaff0e
+note=Окна «Роскомнадзор» при отключении связи больше нет, о блокировке говорит сам командир РКН в своей реплике
