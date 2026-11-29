@@ -10,7 +10,7 @@ import tarfile
 import time
 
 VERSION = "1.7.4"
-RELEASE = "1"
+RELEASE = "2"
 EDITIONS = {
     "lite": {
         "name": "luci-theme-kadr",
@@ -307,7 +307,10 @@ def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(HERE, "..", "..", "releases"))
     os.makedirs(outdir, exist_ok=True)
     note = notes()
+    only = os.environ.get("KADR_ONLY", "")
     for key, ed in EDITIONS.items():
+        if only and key != only:
+            continue
         files = layout(key)
         ipk, apk, tarball = build_ipk(ed, files, outdir), build_apk(ed, files, outdir), build_tarball(ed, files, outdir)
         for p in (ipk, apk, tarball, write_latest(ed, outdir, ipk, apk, note[key])):

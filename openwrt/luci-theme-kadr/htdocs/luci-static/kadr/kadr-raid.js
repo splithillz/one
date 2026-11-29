@@ -867,7 +867,7 @@
 		c.restore();
 	}
 
-	var AUD = null, TRACKS = {}, TRACK = { anus: 'boss-anus.mp3' }, muted = false, hud = null, vpn = null, liftAt = -1e9, lift = 0, progress = -1, look = 'color';
+	var AUD = null, TRACKS = {}, TRACK = { anus: 'boss-anus.mp3', kumys: 'boss-anus.mp3' }, muted = false, hud = null, vpn = null, liftAt = -1e9, lift = 0, progress = -1, look = 'color';
 
 	try {
 		muted = g.localStorage.getItem('kadr-luci-raid-mute') === '1';
