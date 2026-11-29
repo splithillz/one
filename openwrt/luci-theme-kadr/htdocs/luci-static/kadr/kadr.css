@@ -2389,6 +2389,7 @@ html.kadr.kadr :is(.btn.primary, .btn.important, .cbi-button.important, .btn.cbi
 .cbi-section-actions > div,
 .td.cbi-section-actions > div {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 6px;
 	justify-content: flex-end;
 }
@@ -2907,6 +2908,11 @@ body:has(#modal_overlay > .modal.login) #modal_overlay {
 }
 
 @media screen and (max-width: 920px) {
+	.td.cbi-section-actions > :not(.cbi-dropdown) > .cbi-button,
+	.td.cbi-section-actions > * > form > .cbi-button {
+		flex: 1 0 auto;
+	}
+
 	header {
 		top: 0;
 		margin: 0 0 20px;
