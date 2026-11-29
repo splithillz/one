@@ -1,5 +1,5 @@
-version=1.7.1-r1
-apk=luci-theme-kadr-1.7.1-r1.apk
-apk_sha256=4a1f3d719007f687f777e4da4ce23e4722f23b513916bfbd5c9c0c02bf7e1df4
-ipk=luci-theme-kadr_1.7.1-r1_all.ipk
-ipk_sha256=29cc5c4f0e63a6f2ecaa4354684bd0aa98b808b52c1cc72ba712a67ee153cb24
+version=1.7.2-r1
+apk=luci-theme-kadr-1.7.2-r1.apk
+apk_sha256=4e532cc0623737727302b5e2434a81e9d343839ec343ac930c46815f5070e02d
+ipk=luci-theme-kadr_1.7.2-r1_all.ipk
+ipk_sha256=fe5a568992a4de8b505b557dcba6587bb99d98b7c74537012401a3d14f42f2d9
