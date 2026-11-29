@@ -9,7 +9,7 @@ import sys
 import tarfile
 import time
 
-VERSION = "1.7.2"
+VERSION = "1.7.3"
 RELEASE = "1"
 EDITIONS = {
     "lite": {
