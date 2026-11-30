@@ -218,6 +218,7 @@
     out += 'html:root:root{--kd-bar-acc:' + t0.acc + '}' + (t0.scheme === 'light' ? 'html #ipsLayout_footer #elCopyright{opacity:1}' : '') +
       'html:not(.kadr-rd) .ipsType_sectionTitle.ipsType_sectionTitle{background:rgb(var(--theme-light_button)) none !important}' +
       'html .ipsReactOverview ul img{border-color:rgb(var(--theme-area_background_reset))}' +
+      'html .ipsType_brandedLinks a,html a.ipsType_brandedLink{color:var(--kd-acc-text)}' +
       'html .lsp-server-widget.lsp-server-widget{--lsp-accent:' + t0.acc + '}' +
       'html .lsp-server-widget .lsp-join-button.lsp-join-button{background:rgba(' + a + ', .16) !important;border-color:rgba(' + a + ', .55) !important;color:' + hex(p0.accHi) + ' !important}' +
       'html .lsp-server-widget .lsp-join-button.lsp-join-button:hover{background:rgba(' + a + ', .28) !important;border-color:' + t0.acc + ' !important;color:' + hex(p0.acc50) + ' !important}' +

@@ -39,6 +39,15 @@
     const layers = [];
     let res = null, n = el;
     for (; n && n.nodeType === 1; n = n.parentElement) {
+      let under = false;
+      for (const w of ['::before', '::after']) {
+        const p = getComputedStyle(n, w);
+        if (p.content === 'none' || p.content === 'normal' || p.position !== 'absolute' || p.visibility === 'hidden' || parseFloat(p.opacity) < 0.5) continue;
+        if (!['top', 'right', 'bottom', 'left'].every((k) => p[k] === '0px') || (p.backgroundImage && p.backgroundImage !== 'none')) continue;
+        const pc = parse(p.backgroundColor);
+        if (pc && pc[3] > 0) { layers.push(pc); if (pc[3] >= 0.999) under = true; }
+      }
+      if (under) break;
       const cs = getComputedStyle(n);
       if (cs.backgroundImage && cs.backgroundImage !== 'none') { res = null; layers.length = 0; layers.push('img'); break; }
       const c = parse(cs.backgroundColor);

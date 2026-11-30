@@ -1173,7 +1173,7 @@
 		T.recoil = Math.max(0, T.recoil - dt * 4);
 		if (T.a === null)
 			T.a = S.s > 0 ? .25 : Math.PI - .25;
-		if (tv && (tv.dead || tv.off)) {
+		if (tv && (tv.dead || tv.off || tv.web)) {
 			T.tgt = null;
 			return;
 		}

@@ -14,6 +14,8 @@ account() {
   node menus.js "$EXT" --auth --kinds=$k --states=off,rose,glass,mwhite,mblack > "$OUT/logs/menus-auth-$k.log" 2>&1
   node pp.js "$EXT" "$OUT/pp-auth-$k" --auth --kind=$k --states="$S4" > "$OUT/logs/pp-auth-$k.log" 2>&1
   node audit.js "$EXT" "$OUT/audit-auth-$k" --auth --kind=$k > "$OUT/logs/audit-auth-$k.log" 2>&1
+  node borders.js "$EXT" --auth --kind=$k > "$OUT/logs/borders-auth-$k.log" 2>&1
+  node borders.js "$EXT" --auth --kind=$k --light > "$OUT/logs/borders-auth-light-$k.log" 2>&1
 }
 guest_interactions() {
   node live-interact.js "$EXT" "$OUT/li-guest" --states=$ALL > "$OUT/logs/li-guest.log" 2>&1
@@ -31,13 +33,18 @@ guest_design() {
   for k in phone desktop; do node pp.js "$EXT" "$OUT/pp-light-$k" --kind=$k --light --states="$S3" > "$OUT/logs/pp-light-$k.log" 2>&1; done
   node lsp-collapse2.js "$EXT" "$OUT/lsp" > "$OUT/logs/lsp-collapse.log" 2>&1
   node lsp-collapse2.js "$EXT" "$OUT/lsp-light" --light > "$OUT/logs/lsp-collapse-light.log" 2>&1
-  for t in ls-new ls-sheet font-flash font-nav ls-fouc ic-fouc scheme-force off-sticky; do echo "== $t" >> "$OUT/logs/misc.log"; node $t.js "$EXT" >> "$OUT/logs/misc.log" 2>&1; done
+  for k in phone desktop; do node borders.js "$EXT" --kind=$k > "$OUT/logs/borders-$k.log" 2>&1; node borders.js "$EXT" --kind=$k --light > "$OUT/logs/borders-light-$k.log" 2>&1; done
+  node react-button.js "$EXT" > "$OUT/logs/react-button.log" 2>&1
+  node skin-vs-forum.js "$EXT" > "$OUT/logs/skin-vs-forum.log" 2>&1
+  for t in ls-new ls-sheet popup-groups font-flash font-nav ls-fouc ic-fouc scheme-force off-sticky; do echo "== $t" >> "$OUT/logs/misc.log"; node $t.js "$EXT" >> "$OUT/logs/misc.log" 2>&1; done
 }
 pids=()
 if [ -n "${KADR_CRED:-}" ]; then
   account phone & pids+=($!)
   account desktop & pids+=($!)
   node flexpseudo.js "$EXT" --auth > "$OUT/logs/flex-auth.log" 2>&1 &
+  pids+=($!)
+  node quick-react.js "$EXT" > "$OUT/logs/quick-react.log" 2>&1 &
   pids+=($!)
 else
   echo "KADR_CRED is not set: running the guest part only"
@@ -53,5 +60,10 @@ echo "== menu totals"; grep -h "checks," "$OUT"/logs/menus-*.log
 echo "== post content"; grep -h "^post-fit:" "$OUT"/logs/post-fit.log
 echo "== post text size"; grep -h "^text-size:" "$OUT"/logs/text-size.log
 echo "== update check"; grep -h "^update-check:" "$OUT"/logs/update-check.log
+echo "== bent borders"; grep -h "^borders:" "$OUT"/logs/borders-*.log
+echo "== reaction button"; grep -h "^react-button:" "$OUT"/logs/react-button.log
+echo "== quick reaction"; grep -h "^quick-react:" "$OUT"/logs/quick-react.log 2>/dev/null || echo "not run (no account)"
+echo "== settings window"; grep -h "^popup-groups:" "$OUT"/logs/misc.log
+echo "== rounded skin rules over one-sided forum borders"; grep -h "^CHECK\|^      forum\|^skin-vs-forum:" "$OUT"/logs/skin-vs-forum.log
 echo "== audit rows that are not clean"; grep -h "^\[" "$OUT"/logs/audit-*.log | grep -v "contrast hard 0 soft 0 | var fails 0 .*errors+ 0" || echo "none"
 echo "== pixel rows that are not clean"; grep -h "^\[" "$OUT"/logs/pp-*.log | grep -v "| text 0 | rows 0 | icons 0/" || echo "none"

@@ -12,7 +12,7 @@
   root.classList.add('kadr-rd');
   var ready = false;
   var styleEl = null;
-  var prefs = { ckeTint: true, fx: 'plain', shadows: true, lspMin: false, icons: 'native', postSize: 'm' };
+  var prefs = { ckeTint: true, fx: 'plain', shadows: true, lspMin: false, icons: 'native', postSize: 'm', quickReact: '' };
   var iconCss = '', iconVer = '', iconEl = null, iconLoading = '';
   var VER = '';
   try { VER = chrome.runtime.getManifest().version; } catch (e) {}
@@ -145,21 +145,39 @@
     if (css && el.parentNode !== root) root.appendChild(el);
     return el;
   }
+  function ownBg(el) {
+    var v = el.style.backgroundColor;
+    if (!v || /^(transparent|initial|inherit|unset|revert|currentcolor)$/i.test(v)) return false;
+    var m = /rgba?\(([^)]+)\)/i.exec(v);
+    if (!m) return true;
+    var p = m[1].split(/[\s,\/]+/).filter(Boolean);
+    return p.length < 4 || parseFloat(p[3]) >= 0.5;
+  }
   function liftColors() {
     if (!ready || !document.body) return;
     var light = isLight(), base = skin ? K.NATIVE : null, list = document.body.querySelectorAll('[style*="color"]'), by = Object.create(null), keys = [], css = '';
     for (var i = 0; i < list.length; i++) {
       var el = list[i], st = el.getAttribute('style'), orig = el.style.color;
-      if (!st || !orig) continue;
+      if (!st || !orig || ownBg(el)) continue;
       var e = by[st];
-      if (!e) { e = by[st] = { orig: orig, body: false, head: false }; keys.push(st); }
-      if (el.closest('#elProfileHeader, .ipsPageHead_special')) e.head = true; else e.body = true;
+      if (!e) { e = by[st] = { orig: orig, body: false, head: false, under: [] }; keys.push(st); }
+      if (el.closest('#elProfileHeader, .ipsPageHead_special')) { e.head = true; continue; }
+      var u = null;
+      for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        if (p.hasAttribute('style') && ownBg(p)) { u = p.getAttribute('style'); break; }
+        if (p.classList.contains('ipsType_richText')) break;
+      }
+      if (!u) e.body = true;
+      else if (e.under.indexOf(u) < 0) e.under.push(u);
     }
     for (var k = 0; k < keys.length; k++) {
       var x = by[keys[k]], c = parseColor(x.orig), sel = '[style=' + cssStr(keys[k]) + ']';
       var b = x.body ? K.liftColor(c, state, light, base) : null;
       var h = x.head ? K.liftColor(c, state, false, base) : null;
-      if (b) css += 'html ' + sel + '{color:rgb(' + b.join(',') + ')!important}';
+      if (b) {
+        css += 'html ' + sel + '{color:rgb(' + b.join(',') + ')!important}';
+        for (var q = 0; q < x.under.length; q++) css += 'html [style=' + cssStr(x.under[q]) + '] ' + sel + '{color:' + x.orig + '!important}';
+      }
       if (x.head && (h || b) && String(h) !== String(b)) css += 'html :is(#elProfileHeader,.ipsPageHead_special) ' + sel + '{color:' + (h ? 'rgb(' + h.join(',') + ')' : x.orig) + '!important}';
     }
     liftEl = putCss(liftEl, 'kadr-lift', css);
@@ -290,6 +308,96 @@
       list[i].toggleAttribute('data-kadr-own', own);
     }
   }
+
+  var RX = /[?&]reaction=(\d+)(?:&|$)/, reactKnown = '', reactDone = false;
+  var qrEat = 0, qrLong = null, qrOpen = null;
+  function reactId(a) { var m = a && RX.exec(a.getAttribute('href') || ''); return m ? m[1] : ''; }
+  function reactFind(box, id) {
+    var list = box.querySelectorAll('[data-role="reaction"]');
+    for (var i = 0; i < list.length; i++) if (id ? reactId(list[i]) === id : list[i].hasAttribute('data-defaultreaction')) return list[i];
+    return null;
+  }
+  function reactCollect(box, head) {
+    if (reactDone || !head.hasAttribute('data-defaultreaction')) return;
+    var out = [], all = [head].concat([].slice.call(box.querySelectorAll('[data-role="reactTypes"] [data-role="reaction"]')));
+    for (var i = 0; i < all.length; i++) {
+      var a = all[i], id = reactId(a), img = a.querySelector('img'), nm = a.querySelector('.ipsReact_name');
+      if (!id || !img || !/^https:\/\/forum\.ls-project\.com\//.test(img.src)) continue;
+      out.push({ id: id, name: ((nm && nm.textContent) || img.getAttribute('alt') || '').trim().slice(0, 40), img: img.src, def: a === head });
+    }
+    if (out.length < 2) return;
+    reactDone = true;
+    var sig = JSON.stringify(out);
+    if (sig !== reactKnown) { reactKnown = sig; store.set({ reactList: out }); }
+  }
+  function syncReact() {
+    if (!ready || !document.body) return;
+    var want = prefs.quickReact, boxes = document.querySelectorAll('[data-role="reactionInteraction"]');
+    root.classList.toggle('kadr-qr', !!want);
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i], head = box.querySelector(':scope > [data-action="reactLaunch"] > [data-role="reaction"]');
+      if (!head) continue;
+      reactCollect(box, head);
+      if (head.parentNode.classList.contains('ipsReact_reacted') || box.classList.contains('ipsReact_types_active') || box.classList.contains('kadr-qr-go')) continue;
+      var to = (want && reactFind(box, want)) || reactFind(box, '');
+      if (!to || to === head) continue;
+      var a = head.cloneNode(true), b = to.cloneNode(true);
+      head.replaceWith(b);
+      to.replaceWith(a);
+    }
+  }
+  function qrHead(t) { return t && t.closest ? t.closest('[data-role="reactionInteraction"] > [data-action="reactLaunch"] > [data-role="reaction"]') : null; }
+  function qrReady(a) {
+    var box = a && a.parentNode.parentNode;
+    return box && !a.parentNode.classList.contains('ipsReact_reacted') && !box.classList.contains('ipsReact_types_active') ? box : null;
+  }
+  function qrClose() {
+    var box = qrOpen;
+    qrOpen = null;
+    if (box && box.isConnected && box.classList.contains('ipsReact_types_active')) box.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
+  }
+  function qrCancel() { if (qrLong) { clearTimeout(qrLong.t); qrLong = null; } }
+  document.addEventListener('click', function (e) {
+    var a = qrHead(e.target);
+    if (!a) return;
+    if (qrEat && e.timeStamp - qrEat < 800) { qrEat = 0; e.preventDefault(); e.stopImmediatePropagation(); return; }
+    var box = prefs.quickReact && reactId(a) === prefs.quickReact ? qrReady(a) : null;
+    if (!box) return;
+    box.classList.add('ipsReact_types_active', 'kadr-qr-go');
+    setTimeout(function () {
+      box.classList.remove('kadr-qr-go');
+      if (!box.querySelector('[data-role="reactTypes"].ipsReact_hover')) box.classList.remove('ipsReact_types_active');
+      later();
+    }, 1400);
+  }, true);
+  document.addEventListener('touchstart', function (e) {
+    qrCancel();
+    if (qrOpen && !qrOpen.contains(e.target)) qrClose();
+    var a = prefs.quickReact && e.touches.length === 1 ? qrHead(e.target) : null, box = a && reactId(a) === prefs.quickReact ? qrReady(a) : null, t = e.touches[0];
+    if (!box) return;
+    qrLong = { x: t.clientX, y: t.clientY, fired: false, t: setTimeout(function () {
+      if (!qrLong) return;
+      qrLong.fired = true;
+      qrOpen = box;
+      box.click();
+    }, 420) };
+  }, { capture: true, passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!qrLong || qrLong.fired) return;
+    var t = e.touches[0];
+    if (Math.abs(t.clientX - qrLong.x) > 10 || Math.abs(t.clientY - qrLong.y) > 10) qrCancel();
+  }, { capture: true, passive: true });
+  function qrEnd(e) {
+    if (!qrLong) return;
+    var fired = qrLong.fired;
+    qrCancel();
+    if (!fired) return;
+    qrEat = e.timeStamp;
+    if (e.cancelable) e.preventDefault();
+  }
+  document.addEventListener('touchend', qrEnd, { capture: true, passive: false });
+  document.addEventListener('touchcancel', qrEnd, { capture: true, passive: false });
+  document.addEventListener('contextmenu', function (e) { if (prefs.quickReact && qrHead(e.target)) e.preventDefault(); }, true);
 
   var GI = 'data-kadr-gi', STAFF = 'Команда проекта';
   var GROUPS = {
@@ -483,7 +591,7 @@
   function verNum(v) { var p = String(v || '').split('.'); return (+p[0] || 0) * 1e6 + (+p[1] || 0) * 1e3 + (+p[2] || 0); }
   function newer(v) { return !!v && verNum(v) > verNum(VER); }
   function zipVersion(doc) {
-    var post = doc.querySelector('article [data-role="commentContent"]'), best = '', re = /kadr-themes-lsforum-v(\d+\.\d+\.\d+)\.zip/g, m;
+    var post = doc.querySelector('article [data-role="commentContent"]'), best = '', re = /lsforum-v(\d+\.\d+\.\d+)\.zip/g, m;
     if (!post) return '';
     while ((m = re.exec(post.innerHTML))) if (verNum(m[1]) > verNum(best)) best = m[1];
     return best;
@@ -517,9 +625,7 @@
   var entryOn = true;
   var sheet = null;
 
-  var ICON = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' " +
-    "stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.6V6.6A2.6 2.6 0 0 1 6.6 4h2M15.4 4h2A2.6 2.6 0 0 1 20 6.6v2" +
-    "M20 15.4v2a2.6 2.6 0 0 1-2.6 2.6h-2M8.6 20h-2A2.6 2.6 0 0 1 4 17.4v-2'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%23000' stroke='none'/%3E%3C/svg%3E\")";
+  var ICON = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.4'/%3E%3Cpath d='M12 8.9L12 6.1M14.19 9.81L16.17 7.83M15.1 12L17.9 12M14.19 14.19L16.17 16.17M12 15.1L12 17.9M9.81 14.19L7.83 16.17M8.9 12L6.1 12M9.81 9.81L7.83 7.83'/%3E%3C/svg%3E\")";
 
   function syncEntry() {
     var old = document.querySelectorAll('[' + ENTRY + ']'), i;
@@ -591,11 +697,11 @@
     var wrap = document.createElement('div'); wrap.className = 'wrap';
     var scrim = document.createElement('div'); scrim.className = 'scrim';
     var panel = document.createElement('div'); panel.className = 'panel';
-    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Kadr — тема оформления');
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'disappear — тема оформления');
     var grab = document.createElement('div'); grab.className = 'grab';
     grab.appendChild(document.createElement('i'));
     var frame = document.createElement('iframe');
-    frame.title = 'Kadr — тема оформления';
+    frame.title = 'disappear — тема оформления';
     frame.addEventListener('load', function () { frame.classList.add('ready'); try { frame.focus(); } catch (e) {} });
     frame.src = url;
     panel.append(grab, frame);
@@ -686,13 +792,14 @@
     if ('iconCss' in d) iconCss = d.iconCss || '';
     if ('iconVer' in d) iconVer = d.iconVer || '';
     if ('postSize' in d) prefs.postSize = d.postSize === 'l' || d.postSize === 'xl' ? d.postSize : 'm';
+    if ('quickReact' in d) prefs.quickReact = /^\d{1,6}$/.test(String(d.quickReact || '')) ? String(d.quickReact) : '';
   }
   var siteScheme = null;
   function noteScheme() {
     var sc = native === 'light' ? 'light' : 'dark';
     if (ready && native && siteScheme !== sc) { siteScheme = sc; store.set({ siteScheme: sc }); }
   }
-  store.get(['theme', 'seed', 'skin', 'menuEntry', 'ckeTint', 'fx', 'shadows', 'lspMin', 'icons', 'iconCss', 'iconVer', 'siteScheme', 'postSize', 'updLatest', 'updAt'], function (d) {
+  store.get(['theme', 'seed', 'skin', 'menuEntry', 'ckeTint', 'fx', 'shadows', 'lspMin', 'icons', 'iconCss', 'iconVer', 'siteScheme', 'postSize', 'updLatest', 'updAt', 'quickReact', 'reactList'], function (d) {
     d = d || {};
     state = { theme: d.theme || K.OFF, seed: d.seed || null };
     skin = d.skin !== false;
@@ -701,9 +808,11 @@
     siteScheme = d.siteScheme || null;
     updLatest = d.updLatest || '';
     updAt = +d.updAt || 0;
+    reactKnown = JSON.stringify(Array.isArray(d.reactList) ? d.reactList : []);
     ready = true;
     apply();
     syncEntry();
+    syncReact();
     measureSoon();
     if (document.readyState === 'complete') updSoon();
   });
@@ -721,6 +830,8 @@
     if (ch.menuEntry) { entryOn = ch.menuEntry.newValue !== false; syncEntry(); }
     if (ch.updLatest) { updLatest = ch.updLatest.newValue || ''; syncUpd(); }
     if (ch.updAt) updAt = +ch.updAt.newValue || 0;
+    if (ch.reactList) reactKnown = JSON.stringify(Array.isArray(ch.reactList.newValue) ? ch.reactList.newValue : []);
+    if (ch.quickReact) { readPrefs({ quickReact: ch.quickReact.newValue }); syncReact(); }
     if (ch.ckeTint || ch.fx || ch.shadows || ch.lspMin || ch.icons || ch.iconCss || ch.iconVer || ch.postSize) {
       var d = {};
       ['ckeTint', 'fx', 'shadows', 'lspMin', 'icons', 'iconCss', 'iconVer', 'postSize'].forEach(function (k) { if (ch[k]) d[k] = ch[k].newValue; });
@@ -735,15 +846,15 @@
     if (!settled) requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  window.addEventListener('load', function () { place(); syncEntry(); measure(); syncGroups(); liftColors(); syncLsp(); markOwn(); noteScheme(); fitSoon(); updSoon(); setTimeout(function () { settled = true; measure(); }, 1500); });
-  document.addEventListener('DOMContentLoaded', function () { place(); syncEntry(); measure(); syncGroups(); liftColors(); syncLsp(); markOwn(); noteScheme(); fitSoon(); });
+  window.addEventListener('load', function () { place(); syncEntry(); measure(); syncGroups(); liftColors(); syncLsp(); markOwn(); syncReact(); noteScheme(); fitSoon(); updSoon(); setTimeout(function () { settled = true; measure(); }, 1500); });
+  document.addEventListener('DOMContentLoaded', function () { place(); syncEntry(); measure(); syncGroups(); liftColors(); syncLsp(); markOwn(); syncReact(); noteScheme(); fitSoon(); });
   function settle() { setTimeout(function () { root.classList.add('kadr-settled'); }, 1600); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', settle); else settle();
 
   var timer = 0;
   function mine(n) { return n === styleEl || n === liftEl || n === fitEl || (!!tip && n === tip) || n.localName === 'kadr-nw' || !!(n.classList && n.classList.contains('kadr-gi')); }
   function later() {
-    if (!timer) timer = setTimeout(function () { timer = 0; place(); syncEntry(); measure(); syncGroups(); liftColors(); syncLsp(); markOwn(); fitSoon(); }, 120);
+    if (!timer) timer = setTimeout(function () { timer = 0; place(); syncEntry(); measure(); syncGroups(); liftColors(); syncLsp(); markOwn(); syncReact(); fitSoon(); }, 120);
   }
   new MutationObserver(function (records) {
     for (var i = 0; i < records.length; i++) {

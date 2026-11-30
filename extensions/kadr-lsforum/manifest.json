@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Kadr — LS Project Forum Themes",
-  "short_name": "Kadr LS",
-  "version": "1.5.1",
+  "name": "disappear — LS Project Forum Themes",
+  "short_name": "disappear",
+  "version": "1.6.0",
   "description": "Themes and a full redesign for forum.ls-project.com — on desktop and on the phone.",
   "icons": {
     "16": "icons/16.png",
@@ -40,7 +40,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Kadr — LS Project Forum Themes",
+    "default_title": "disappear — LS Project Forum Themes",
     "default_icon": {
       "16": "icons/16.png",
       "32": "icons/32.png"

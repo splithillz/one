@@ -7,7 +7,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0, n = 0;
 const check = (name, got, want) => { n++; const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok ? '' : '\n       got  ' + JSON.stringify(got) + '\n       want ' + JSON.stringify(want))); };
 const B = 'https://forum.ls-project.com';
-const fake = (ver) => `<!doctype html><html><head><title>Kadr</title></head><body><article class="cPost"><div data-role="commentContent"><p>Шапка темы</p><a class="ipsAttachLink" data-fileext="zip" href="#">kadr-themes-lsforum-v${ver}.zip</a></div></article><article class="cPost"><div data-role="commentContent"><a href="#">kadr-themes-lsforum-v99.0.0.zip</a></div></article></body></html>`;
+let zip = 'kadr-themes-lsforum-v';
+const fake = (ver) => `<!doctype html><html><head><title>disappear</title></head><body><article class="cPost"><div data-role="commentContent"><p>Шапка темы</p><a class="ipsAttachLink" data-fileext="zip" href="#">${zip}${ver}.zip</a></div></article><article class="cPost"><div data-role="commentContent"><a href="#">kadr-themes-lsforum-v99.0.0.zip</a></div></article></body></html>`;
 const login = () => { const d = document.createElement('div'); d.id = 'elUserLink_menu'; d.hidden = true; d.innerHTML = '<a href="https://forum.ls-project.com/index.php?/profile/1-tester/">me</a>'; document.body.appendChild(d); };
 (async () => {
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'kadr-uc-')), { channel: 'chromium', headless: true, viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true, userAgent: devices['Pixel 7'].userAgent, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`] });
@@ -32,7 +33,7 @@ const login = () => { const d = document.createElement('div'); d.id = 'elUserLin
   await pop.goto(`chrome-extension://${id}/popup.html`); await sleep(500);
   check('попап: плашка с версией', await pop.evaluate(() => !document.getElementById('upd').hidden && document.getElementById('updTitle').textContent), 'Вышла версия 9.9.9');
   check('попап: ссылка ведёт в тему 924', await pop.evaluate(() => document.getElementById('updBtn').href), 'https://forum.ls-project.com/index.php?/topic/924-x/');
-  check('попап: версия внизу', await pop.evaluate(() => document.getElementById('ver').textContent), 'Kadr ' + VER);
+  check('попап: версия внизу', await pop.evaluate(() => document.getElementById('ver').textContent), 'disappear ' + VER);
   await pop.close();
   const entry = page.locator('[data-kadr-entry] a');
   await entry.tap(); await sleep(1500);
@@ -45,10 +46,15 @@ const login = () => { const d = document.createElement('div'); d.id = 'elUserLin
   }
   await page.evaluate(login); await sleep(4000);
   check('на странице темы 924 версия читается со страницы, без запроса', hits, 1);
-  serve = VER;
+  serve = '9.9.10'; zip = 'disappear-lsforum-v';
   await ctl.evaluate(() => new Promise((r) => chrome.storage.local.set({ updAt: 0 }, r)));
   await page.goto(B + '/', { waitUntil: 'load' }); await page.evaluate(login); await sleep(4500);
   check('прошли сутки: запрос повторился', hits, 2);
+  check('архив с новым именем disappear-lsforum-v… тоже читается', await get('updLatest'), '9.9.10');
+  serve = VER;
+  await ctl.evaluate(() => new Promise((r) => chrome.storage.local.set({ updAt: 0 }, r)));
+  await page.goto(B + '/', { waitUntil: 'load' }); await page.evaluate(login); await sleep(4500);
+  check('и снова через сутки', hits, 3);
   check('в шапке текущая версия: обновления нет', await get('updLatest'), VER);
   check('точки нет', await page.evaluate(() => document.querySelector('[data-kadr-entry]').hasAttribute('data-kadr-upd')), false);
   check('значка нет', await badge(), '');

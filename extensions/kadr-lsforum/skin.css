@@ -156,6 +156,10 @@ html.kadr-rd[data-focus-scheme="light"] .focus-search #elSearch { background: va
 }
 #elMobileNav > li[data-kadr-entry][data-kadr-upd] > a { position: relative; }
 #elMobileNav > li[data-kadr-entry][data-kadr-upd] > a::after { content: ""; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: #ff5a4f; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35); pointer-events: none; }
+html.kadr-qr [data-role="reactionInteraction"] > [data-action="reactLaunch"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+html.kadr-qr [data-role="reactionInteraction"] > [data-action="reactLaunch"] img { -webkit-user-drag: none; }
+.ipsReact_types.kadr-qr-go > [data-role="reactTypes"] { visibility: hidden !important; }
+.ipsReact_types.kadr-qr-go .ipsReact_name { display: none !important; }
 @media (max-width: 979px) { html.kadr-rd .ipsType_richText { overflow-x: clip; } }
 @media (min-width: 768px) and (max-width: 979px) { html.kadr-rd :is(.focus-breadcrumb, .focus-content > .ipsBreadcrumb_bottom) { padding-left: 15px; padding-right: 15px; } }
 @media (max-width: 979px) {
@@ -276,7 +280,7 @@ html.kadr-rd .ipsDataItem {
 }
 html.kadr-rd .ipsDataList > .ipsDataItem:first-child { border-top: 0; }
 html.kadr-rd .ipsDataItem:hover { background: var(--k-hover); }
-html.kadr-rd .ipsDataList > .ipsDataItem:last-child { border-bottom-left-radius: var(--box--radius); border-bottom-right-radius: var(--box--radius); }
+html.kadr-rd .ipsDataList > .ipsDataItem:last-child { border-bottom: 0; border-bottom-left-radius: var(--box--radius); border-bottom-right-radius: var(--box--radius); }
 html.kadr-rd .ipsDataList_large .ipsDataItem_main { padding-top: 16px; padding-bottom: 16px; }
 html.kadr-rd .ipsDataItem_title { font-size: 16px; font-weight: 650; line-height: 1.3; letter-spacing: -.005em; }
 html.kadr-rd .ipsDataItem_title a { color: var(--k-tx); }
@@ -379,6 +383,7 @@ html.kadr-rd .ipsTabs_item:hover { background: var(--k-hover); color: var(--k-tx
 html.kadr-rd .ipsTabs_item:active { transform: scale(.95); }
 html.kadr-rd .ipsTabs_activeItem, html.kadr-rd .ipsTabs_item[aria-selected="true"] { background: var(--k-acc-soft); color: var(--k-tx); }
 html.kadr-rd .ipsTabs_activeItem::after, html.kadr-rd .ipsTabs_item[aria-selected="true"]::after { display: none; }
+html.kadr-rd .ipsWidget .ipsTabs_small .ipsTabs_item { border-bottom: 0; border-radius: 12px; }
 html.kadr-rd .ipsTabs_panels { border: 0; background: transparent; }
 html.kadr-rd :is(.ipsBox, .ipsWidget) :is(.ipsTabs_panel.ipsAreaBackground_reset, .ipsStream:not(.ipsGrid, .ipsStream_withTimeline) > .ipsStreamItem.ipsAreaBackground_reset) { background-color: transparent; }
 html.kadr-rd #elProfileActivityOverview { margin-top: 0; }
@@ -392,7 +397,7 @@ html.kadr-rd .ipsStreamItem_time {
 @media (max-width: 767px) {
   html.kadr-rd .ipsStream_withTimeline .ipsStreamItem_time { display: table; margin-left: auto !important; margin-right: auto !important; }
 }
-html.kadr-rd .ipsButtonBar { border-radius: 16px; background: var(--k-card); box-shadow: var(--k-ring); }
+html.kadr-rd .ipsButtonBar { border: 0; border-radius: 16px; background: var(--k-card); box-shadow: var(--k-ring); }
 
 html.kadr-rd .cPost { margin-bottom: 16px; }
 html.kadr-rd:not(.kadr-settled) .cPost.ipsBox:not(.ipsAnim) { animation: kd-enter .46s var(--k-spring) backwards; }
@@ -456,10 +461,14 @@ html.kadr-rd[data-kadr-fs="l"] { --kd-fs: 1.125; }
 html.kadr-rd[data-kadr-fs="xl"] { --kd-fs: 1.25; }
 html.kadr-rd .ipsType_richText a:not([class*="cke_"], .cke a) { color: color-mix(in srgb, var(--k-acc-text) 78%, var(--k-tx)); text-decoration-color: rgba(var(--theme-brand_primary), .4); }
 html.kadr-rd .ipsType_richText img { border-radius: 12px; }
-html.kadr-rd .ipsQuote { border-radius: 16px; border: 0; border-left: 3px solid var(--k-acc); background: var(--k-hover); }
+html.kadr-rd .ipsQuote { border-radius: 16px; border: 0; background: linear-gradient(var(--k-acc), var(--k-acc)) 0 50% / 3px calc(100% - 32px) no-repeat, var(--k-hover); }
+html.kadr-rd[dir="rtl"] .ipsQuote { background-position: 100% 50%, 0 0; }
 html.kadr-rd .ipsQuote_citation { border-radius: 14px 14px 0 0; background: transparent; color: var(--k-mut); }
 html.kadr-rd .ipsCode, html.kadr-rd pre.ipsCode { border-radius: 14px; border: 0; box-shadow: var(--k-ring); }
-html.kadr-rd .ipsSpoiler { border-radius: 14px; }
+html.kadr-rd[dir] .ipsCode { border-width: 0 !important; }
+html.kadr-rd .ipsSpoiler { border-radius: 14px; border: 0; box-shadow: var(--k-ring); }
+html.kadr-rd .ipsSpoiler_header { border-top-left-radius: inherit; border-top-right-radius: inherit; }
+html.kadr-rd .ipsSpoiler_header.ipsSpoiler_closed { border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
 html.kadr-rd .ipsItemControls { border: 0; background: transparent; }
 html.kadr-rd .ipsReact_reaction, html.kadr-rd .ipsReact_reactCount { border-radius: 999px; }
 html.kadr-rd .ipsReact_reactCount > a, html.kadr-rd .ipsReact_reactCount > span {
@@ -467,10 +476,20 @@ html.kadr-rd .ipsReact_reactCount > a, html.kadr-rd .ipsReact_reactCount > span 
 }
 html.kadr-rd .ipsReact_reactCount > a > span, html.kadr-rd .ipsReact_reactCount > span > span { display: block; margin: 0 !important; padding: 0 !important; font-weight: 700; font-variant-numeric: tabular-nums; }
 html.kadr-rd .ipsReact_reactCount img { display: block; width: 20px; height: 20px; margin: 0; }
-html.kadr-rd .ipsReact_button { display: inline-flex; align-items: center; justify-content: center; }
+html.kadr-rd .ipsReact_button {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 34px; height: 34px; padding: 0; line-height: 1;
+  border: 1px solid var(--form-field--borderColor); border-radius: 50px; background: rgb(var(--theme-area_background_reset)); background-clip: padding-box;
+}
+html.kadr-rd .ipsReact_button:hover { border-color: var(--form-field--borderHoverColor); }
 html.kadr-rd .ipsReact_button > .ipsReact_reaction { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; background: none; }
-html.kadr-rd .ipsReact_button img { display: block; margin: 0; }
-html.kadr-rd .ipsReact_types, html.kadr-rd .ipsReact .ipsReact_types { border-radius: 16px; }
+html.kadr-rd .ipsReact_button img { display: block; width: 20px; height: 20px; max-width: none; max-height: none; margin: 0; }
+html.kadr-rd .ipsReact_button > a.ipsReact_reaction::after { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
+html.kadr-rd[dir="rtl"] .ipsReact_button > a.ipsReact_reaction::after { margin: -20px -20px 0 0; }
+html.kadr-rd .ipsReact_types { display: flex; align-items: center; }
+html.kadr-rd[dir] .ipsReact_blurb:not(.ipsHide) + .ipsReact_types { border: 0; padding: 0; margin: 0 0 0 7px; }
+html.kadr-rd[dir="rtl"] .ipsReact_blurb:not(.ipsHide) + .ipsReact_types { margin: 0 7px 0 0; }
+html.kadr-rd[dir="ltr"] .ipsReact_blurb:not(.ipsHide):has(+ .ipsReact_types) .ipsReact_reactions { padding-right: 0; }
+html.kadr-rd[dir="rtl"] .ipsReact_blurb:not(.ipsHide):has(+ .ipsReact_types) .ipsReact_reactions { padding-left: 0; }
 html.kadr-rd .ipsReactOverview { border-radius: 999px; }
 html.kadr-rd .ipsReactOverview ul { isolation: isolate; }
 html.kadr-rd .ipsReactOverview ul > li { position: relative; }
@@ -572,7 +591,7 @@ html.kadr-rd #elMessageSearch { border: 0; background: transparent; }
 html.kadr-rd #elMessageViewer > .ipsBox { background: transparent; box-shadow: none; overflow: visible; }
 html.kadr-rd:not(.kadr-settled) #elMessageViewer > .ipsBox:not(.ipsAnim) { animation: none; }
 html.kadr-rd #elMessageViewer > .ipsBox > .ipsAreaBackground_light {
-  margin-bottom: 14px; padding: 16px 18px !important; border: 0; border-radius: var(--box--radius); background: var(--k-card); box-shadow: var(--k-shadow), var(--k-ring);
+  margin-bottom: 14px; padding: 16px 18px !important; border: 0 !important; border-radius: var(--box--radius); background: var(--k-card); box-shadow: var(--k-shadow), var(--k-ring);
 }
 html.kadr-rd #elMessageViewer .ipsPageHeader { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 0; background: none; box-shadow: none; }
 html.kadr-rd #elMessageViewer .ipsPageHeader > h1 { order: 1; flex: 1 1 auto; min-width: 0; margin: 0; font-size: 22px; }
@@ -654,7 +673,7 @@ html.kadr-rd.kadr-fx-material {
   --box--radius: 24px;
 }
 html.kadr-rd.kadr-fx-material[data-focus-scheme="light"] { --k-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 1px 3px 1px rgba(0, 0, 0, .08); }
-html.kadr-rd.kadr-fx-material .ipsButton, html.kadr-rd.kadr-fx-material .ipsTabs_item, html.kadr-rd.kadr-fx-material #elUserNav > li > a#elRegisterButton { border-radius: 999px; }
+html.kadr-rd.kadr-fx-material .ipsButton, html.kadr-rd.kadr-fx-material .ipsTabs_item, html.kadr-rd.kadr-fx-material #elUserNav > li > a#elRegisterButton, html.kadr-rd.kadr-fx-material .ipsWidget .ipsTabs_small .ipsTabs_item { border-radius: 999px; }
 html.kadr-rd.kadr-fx-material :is(.ipsButton_primary, .ipsButton_important) { box-shadow: 0 1px 3px rgba(0, 0, 0, .3), 0 4px 8px 3px rgba(0, 0, 0, .15); }
 html.kadr-rd.kadr-fx-material :is(.ipsButton_light, .ipsButton_veryLight, .ipsButton_normal) { box-shadow: inset 0 0 0 1px var(--k-line2); }
 html.kadr-rd.kadr-fx-material .ipsBreadcrumb ul[data-role="breadcrumbList"] > li > a { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--k-line2); }
@@ -714,7 +733,7 @@ html.kadr-rd .ipsApp .ipsButton_overlaid > span { font-size: 13px; line-height: 
     text-box: trim-both cap alphabetic; padding-top: calc((1lh - 1cap) / 2); padding-bottom: calc((1lh - 1cap) / 2);
   }
   html.kadr-rd .ipsDataItem_subList > li > a { text-box: trim-both cap alphabetic; padding-top: calc((1lh - 1cap) / 2 + 4.5px); padding-bottom: calc((1lh - 1cap) / 2 + 4.5px); }
-  html.kadr-rd .ipsTabs_item { text-box: trim-both cap alphabetic; padding-top: calc((1lh - 1cap) / 2); padding-bottom: calc((1lh - 1cap) / 2); }
+  html.kadr-rd .ipsTabs_item { text-box: trim-both cap alphabetic; padding-top: calc((1lh - 1cap) / 2) !important; padding-bottom: calc((1lh - 1cap) / 2) !important; }
   html.kadr-rd .ipsPageHeader .ipsType_pageTitle { text-box: trim-both cap alphabetic; padding-top: calc((1lh - 1cap) / 2); padding-bottom: calc((1lh - 1cap) / 2); }
   html.kadr-rd a[data-mentionid] { text-box: trim-both cap alphabetic; padding-top: calc((1lh - 1cap) / 2 + .1em); padding-bottom: calc((1lh - 1cap) / 2 + .1em); }
 }
