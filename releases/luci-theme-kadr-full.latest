@@ -1,6 +1,6 @@
-version=1.8.0-r1
-apk=luci-theme-kadr-full-1.8.0-r1.apk
-apk_sha256=1a470470ed81a4b72fe147b57fe9af4394714d30c71565ebba4ef2d184148b16
-ipk=luci-theme-kadr-full_1.8.0-r1_all.ipk
-ipk_sha256=cff9b4b42a56925f27d9be62c2bf01a683539eacd3691b09d76706d13031e201
-note=Новый рейд-босс — Паучиха · Паучиха вяжет турели паутиной · Кто уже дрался с боссами, первой встретит Паучиху
+version=1.8.1-r1
+apk=luci-theme-kadr-full-1.8.1-r1.apk
+apk_sha256=efad6bc0e6a94b1c30fd7b42f96c6269e6477c6cf07363b94f9ad07093dc149b
+ipk=luci-theme-kadr-full_1.8.1-r1_all.ipk
+ipk_sha256=7524a6791dd4390954b21cb02acd2d687fe46bdc9f64eba5b6d78f091cb057b7
+note=Башни и ролтон сами чинятся медленнее — 3 единицы в час вместо 8 · В штабе прокачивается восстановление: 5 уровней по +1 в час, до прежних 8

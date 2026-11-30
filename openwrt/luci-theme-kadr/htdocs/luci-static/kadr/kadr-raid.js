@@ -16,7 +16,7 @@
 	var BOSS = { anus: 'Анус', kumys: 'Кумысник', rkn: 'Командир РКН', spider: 'Паучиха' };
 	var WHO = { fox: [ 'Лис', '1' ], wolf: [ 'Волк', '2' ], timur: [ 'Тимурчик', '3' ], ilkin: [ 'Илькин', '4' ], artem: [ 'Артём', '' ] };
 	var WAVES = [ 6, 8, 10, 12, 14, 16, 18, 20 ];
-	var MAXDMG = 12;
+	var MAXDMG = 12, MAXREGEN = 5;
 	var SHOP = {
 		tower: { title: 'Башни', items: [ [ 'brick', 'Кирпич', 0 ], [ 'concrete', 'Бетон с неоном', 14 ], [ 'gold', 'Золото Буффало', 30 ] ] },
 		gun: { title: 'Стволы', items: [ [ 'steel', 'Сталь', 0 ], [ 'plasma', 'Плазма', 12 ], [ 'rocket', 'Ракетница', 22 ] ] },
@@ -57,7 +57,7 @@
 
 	function fresh() {
 		return {
-			v: 1, heads: 0, dmg: 0, sw: false,
+			v: 1, heads: 0, dmg: 0, regen: 0, sw: false,
 			skin: { tower: 'brick', gun: 'steel', shot: 'bolt', router: 'brick' },
 			own: [ 'tower:brick', 'gun:steel', 'shot:bolt', 'router:brick' ],
 			hp: { t0: 100, t1: 100, r: 100 }, off: { t0: false, t1: false },
@@ -71,6 +71,7 @@
 			return f;
 		o.heads = Math.max(0, Math.floor(+r.heads || 0));
 		o.dmg = clamp(Math.floor(+r.dmg || 0), 0, MAXDMG);
+		o.regen = clamp(Math.floor(+r.regen || 0), 0, MAXREGEN);
 		o.sw = !!r.sw;
 		o.own = Array.isArray(r.own) ? r.own.filter(function (s) { return typeof s === 'string' && /^[a-z]+:[a-z]+$/.test(s); }) : [];
 		f.own.forEach(function (s) {
@@ -127,7 +128,7 @@
 			raid.at = t;
 			return;
 		}
-		[ 't0', 't1', 'r' ].forEach(function (k) { raid.hp[k] = Math.min(100, raid.hp[k] + h * 8); });
+		[ 't0', 't1', 'r' ].forEach(function (k) { raid.hp[k] = Math.min(100, raid.hp[k] + h * BAL.regen()); });
 		raid.at = t;
 	}
 
@@ -139,6 +140,8 @@
 		threat: function (l) { return Math.max(0, l - 2 * raid.dmg); },
 		hp: function (type, l) { return Math.round((240 + 45 * l) * (type === 'kumys' ? .85 : type === 'rkn' ? .8 : type === 'spider' ? .9 : 1)); },
 		turret: function () { return 1 + .35 * raid.dmg; },
+		regen: function () { return 3 + raid.regen; },
+		regenCost: function (n) { return [ 5, 8, 12, 18, 26 ][n]; },
 		tentacle: function (g) { return Math.min(26, 6 + g); },
 		ram: function (g) { return Math.min(34, 10 + 1.2 * g); },
 		bite: function (g) { return Math.min(4, 1 + .15 * g); },
@@ -2923,7 +2926,7 @@
 	var shop = null, hbtn = null, scrim = null, booted = false;
 	var TIPS = [
 		'Урон качается по уровням. Каждый следующий дороже, зато турели бьют сильнее, а боссы — слабее.',
-		'Башни и ролтон сами чинятся, восемь единиц в час. Ремонт за головы — сразу до целого.',
+		'Башни и ролтон сами чинятся, сначала три единицы в час. Восстановление качается в штабе до восьми, а ремонт за головы — сразу до целого.',
 		'Кнопка на турелях выключает их. Выключенная турель не злит босса, но и не стреляет.',
 		'Лапша Ролтон вместо снарядов урона не прибавляет. Зато красиво.',
 		'Проиграешь — заберут часть голов. Не копи их без дела, вкладывай в урон.',
@@ -3047,7 +3050,7 @@
 				hint('shop', 'timur', [
 					'Здарова, я Тимурчик. Чиню ролтоны, иногда ломаю. Валюта тут одна — головы боссов.',
 					'Урон турелей качается по уровням: каждый дороже прошлого, но турели бьют сильнее, а боссы — слабее. Не качаешься — догонят.',
-					'Ремонт латает башни и ролтон после боссов. Сами они тоже чинятся, но медленно: восемь единиц в час.',
+					'Ремонт латает башни и ролтон после боссов. Сами они тоже чинятся, но медленно: три единицы в час. Восстановление можно прокачать до восьми.',
 					'Кнопка на турелях даёт их выключать. Скины башен, стволов, снарядов и ролтона — для красоты, а лапша Ролтон — для души.'
 				], { modal: true });
 			});
@@ -3145,6 +3148,9 @@
 			raid.dmg < MAXDMG ? row('Урон турелей · ур. ' + raid.dmg, 'Следующий уровень: урон ×' + (1 + .35 * (raid.dmg + 1)).toFixed(2).replace(/\.?0+$/, '') + ' вместо ×' + (1 + .35 * raid.dmg).toFixed(2).replace(/\.?0+$/, ''), 'Качнуть · ' + BAL.dmgCost(raid.dmg), function () {
 				buy(function () { return raid.dmg < MAXDMG ? BAL.dmgCost(raid.dmg) : null; }, peace(function () { raid.dmg++; }), 'Стволы подтянул. Теперь больнее.');
 			}, fighting || raid.heads < BAL.dmgCost(raid.dmg)) : row('Урон турелей · максимум', 'Сильнее уже некуда', 'Максимум', null, true),
+			raid.regen < MAXREGEN ? row('Восстановление · ' + BAL.regen() + ' в час', 'Башни и ролтон сами чинятся на ' + BAL.regen() + ' в час. Следующий уровень: ' + (BAL.regen() + 1) + ' в час', 'Качнуть · ' + BAL.regenCost(raid.regen), function () {
+				buy(function () { return raid.regen < MAXREGEN ? BAL.regenCost(raid.regen) : null; }, peace(function () { regen(); raid.regen++; }), 'Подкрутил ремкомплект. Теперь заживает быстрее, сука.');
+			}, fighting || raid.heads < BAL.regenCost(raid.regen)) : row('Восстановление · максимум', 'Башни и ролтон чинятся на ' + BAL.regen() + ' в час', 'Максимум', null, true),
 			raid.sw ? row('Кнопка на турелях', 'Есть: кружок у основания каждой турели', 'Куплено', null, true) : row('Кнопка на турелях', 'Выключать и включать каждую турель', 'Купить · ' + BAL.switchCost, function () {
 				buy(function () { return raid.sw ? null : BAL.switchCost; }, function () { raid.sw = true; }, 'Поставил кнопки. Только не жми их во время боя без нужды.');
 			}, raid.heads < BAL.switchCost)
