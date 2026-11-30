@@ -9,6 +9,7 @@ const { login, logout } = require('./auth-login');
 const { authPages } = require('./live-pages');
 const { PAGES, BASE } = require('./pages');
 const addReactionButtons = require('./reaction-fixture');
+const addContentBlocks = require('./content-fixture');
 const id = crypto.createHash('sha256').update(ext).digest('hex').slice(0, 32).split('').map((c) => String.fromCharCode(97 + parseInt(c, 16))).join('');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const STATES = [
@@ -61,7 +62,7 @@ function scan() {
     await sleep(2000);
   }
   const tag = KIND + (AUTH ? ' auth' : '') + (LIGHT ? ' light' : '');
-  let checked = 0, bad = 0, buttons = 0;
+  let checked = 0, bad = 0, buttons = 0, blocks = 0;
   for (const st of STATES) {
     await setState(st);
     const sn = st.theme + (st.fx ? '+' + st.fx : '');
@@ -70,6 +71,7 @@ function scan() {
       await sleep(1300);
       if (!AUTH) buttons += await page.evaluate(addReactionButtons);
       else buttons += await page.evaluate(() => document.querySelectorAll('.ipsReact_button').length);
+      blocks += await page.evaluate(addContentBlocks);
       await sleep(200);
       const found = await page.evaluate(scan).catch(() => []);
       checked++;
@@ -78,5 +80,5 @@ function scan() {
   }
   if (AUTH) await logout(ctx);
   await ctx.close();
-  console.log('borders: ' + tag + ', ' + checked + ' pages, ' + buttons + ' reaction buttons, ' + bad + ' bent');
+  console.log('borders: ' + tag + ', ' + checked + ' pages, ' + buttons + ' reaction buttons, ' + blocks + ' quote/spoiler/code blocks, ' + bad + ' bent');
 })().catch((e) => { console.error(e); process.exit(2); });

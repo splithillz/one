@@ -59,6 +59,7 @@ const extId = crypto.createHash('sha256').update(extDir).digest('hex').slice(0, 
   check('settings: «Стекло» applied at once', (await cls()).includes('kadr-fx-glass'), true);
   await frame.locator('#fxSeg [data-fx="material"]').tap(); await sleep(300);
   check('settings: «Material» replaces glass', [(await cls()).includes('kadr-fx-material'), (await cls()).includes('kadr-fx-glass')], [true, false]);
+  await frame.locator('#tweaksBtn').tap(); await sleep(600);
   await frame.locator('#shadowSwitch').tap(); await frame.locator('#ckeSwitch').tap(); await sleep(300);
   check('settings: shadows off, editor icons plain', [(await cls()).includes('kadr-noshadow'), (await cls()).includes('kadr-cke-tint')], [true, false]);
   await frame.locator('#skinSwitch').tap(); await sleep(300);

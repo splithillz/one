@@ -11,7 +11,8 @@
   var UI = {
     external: 'M8 16 16 8M9.5 8H16v6.5',
     close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
-    check: 'M5.5 12.5l4 4 9-9.5'
+    check: 'M5.5 12.5l4 4 9-9.5',
+    chev: 'M7 10l5 5 5-5'
   };
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -32,6 +33,7 @@
 
   $('openSite').appendChild(ui('external'));
   $('closeSheet').appendChild(ui('close'));
+  [].forEach.call(document.querySelectorAll('.chev'), function (c) { c.appendChild(ui('chev')); });
 
   function closeSheet() { try { parent.postMessage('kadr:close', '*'); } catch (e) {} }
   $('closeSheet').addEventListener('click', closeSheet);
@@ -185,7 +187,7 @@
     themeColor.content = 'rgb(' + v['--bg'].split(' ').join(',') + ')';
   }
 
-  var prefs = { skin: true, menuEntry: true, ckeTint: true, shadows: true, fx: 'plain', icons: 'native', postSize: 'm' };
+  var prefs = { skin: true, menuEntry: true, ckeTint: true, shadows: true, fx: 'plain', icons: 'native', postSize: 'm', quickReact: '' };
   function renderOpts() {
     $('skinSwitch').setAttribute('aria-checked', String(prefs.skin));
     $('menuSwitch').setAttribute('aria-checked', String(prefs.menuEntry));
@@ -206,7 +208,7 @@
       b.setAttribute('aria-checked', String(on));
       b.tabIndex = on ? 0 : -1;
     });
-    [].forEach.call(document.querySelectorAll('.opt.dep'), function (o) { o.setAttribute('aria-disabled', String(!prefs.skin)); });
+    [].forEach.call(document.querySelectorAll('.dep'), function (o) { o.setAttribute('aria-disabled', String(!prefs.skin)); });
   }
   function toggle(id, key) {
     $(id).addEventListener('click', function () {
@@ -242,6 +244,88 @@
   segKeys('fxSeg', 'data-fx');
   segKeys('icSeg', 'data-ic');
   segKeys('fsSeg', 'data-fs');
+  segKeys('qrGrid', 'data-qr');
+
+  function group(id, key) {
+    var g = $(id), head = g.querySelector('.grp-h'), body = g.querySelector('.grp-b');
+    function set(open, save) {
+      g.toggleAttribute('data-open', open);
+      head.setAttribute('aria-expanded', String(open));
+      body.inert = !open;
+      if (save) { var d = {}; d[key] = open; store.set(d); }
+    }
+    head.addEventListener('click', function () { set(!g.hasAttribute('data-open'), true); });
+    set(false, false);
+    return set;
+  }
+  var openQr = group('qrGrp', 'qrOpen'), openTweaks = group('tweaksGrp', 'tweaksOpen');
+
+  var RBASE = 'https://forum.ls-project.com/uploads/reactions/';
+  var REACTS = [
+    ['1', 'Like', 'heart.png', 1], ['13', 'Trophy', 'trophy.png'], ['14', 'Fire', 'fire.png'], ['8', 'Cool', 'sunglass.png'],
+    ['12', 'Smile', 'smile.png'], ['3', 'Haha', 'react_haha.png'], ['4', 'Confused', 'react_confused.png'], ['5', 'Sad', 'react_sad.png'],
+    ['17', 'Stupid', 'dumb.png'], ['11', 'Emot', 'emot.png'], ['10', 'Boss', 'boss.png'], ['6', 'LSP', '51501774_favca(1)(1).png'],
+    ['7', 'Shit', 'cartoon.png'], ['16', 'Fart', 'fart.png'], ['18', 'Снежок', 'snooow.png'], ['19', 'Айсберг!', 'asberg.png'],
+    ['21', 'AK47', 'AK47.png'], ['24', 'Спишь, бэйб?', '664233628_.gif']
+  ].map(function (r) { return { id: r[0], name: r[1], img: RBASE + r[2], def: !!r[3] }; });
+  var reacts = REACTS, qrSig = '';
+  function qrId(v) { return /^\d{1,6}$/.test(String(v || '')) ? String(v) : ''; }
+  function okReacts(list) {
+    if (!Array.isArray(list)) return null;
+    var out = list.filter(function (r) { return r && qrId(r.id) === r.id && typeof r.name === 'string' && /^https:\/\/forum\.ls-project\.com\//.test(r.img || ''); });
+    return out.filter(function (r) { return !r.def; }).length ? out : null;
+  }
+  function qrPic(r) {
+    var img = el('img');
+    img.alt = '';
+    img.decoding = 'async';
+    img.addEventListener('error', function () { img.replaceWith(el('b', null, r.name.slice(0, 2))); });
+    img.src = r.img;
+    return img;
+  }
+  function renderQr() {
+    var list = reacts.filter(function (r) { return !r.def; }), sig = JSON.stringify(list), grid = $('qrGrid'), cur = null;
+    if (sig !== qrSig) {
+      qrSig = sig;
+      grid.textContent = '';
+      var off = el('button', 'qr-it off', 'Выкл');
+      off.type = 'button';
+      off.setAttribute('role', 'radio');
+      off.dataset.qr = '';
+      off.title = 'Как на форуме: выбор реакции каждый раз';
+      grid.appendChild(off);
+      list.forEach(function (r) {
+        var b = el('button', 'qr-it');
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.dataset.qr = r.id;
+        b.title = r.name;
+        b.setAttribute('aria-label', r.name);
+        b.appendChild(qrPic(r));
+        grid.appendChild(b);
+      });
+    }
+    list.forEach(function (r) { if (r.id === prefs.quickReact) cur = r; });
+    var any = false;
+    [].forEach.call(grid.querySelectorAll('[data-qr]'), function (b) {
+      var on = b.dataset.qr === (cur ? cur.id : '');
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+      any = any || on;
+    });
+    if (!any && grid.firstChild) grid.firstChild.tabIndex = 0;
+    $('qrSub').textContent = cur ? cur.name : 'Выкл';
+    var c = $('qrCur');
+    c.textContent = '';
+    if (cur) c.appendChild(qrPic(cur));
+  }
+  $('qrGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-qr]');
+    if (!b) return;
+    prefs.quickReact = b.dataset.qr;
+    store.set({ quickReact: prefs.quickReact });
+    renderQr();
+  });
   $('fsSeg').addEventListener('click', function (e) {
     var b = e.target.closest('[data-fs]');
     if (!b) return;
@@ -258,7 +342,7 @@
     $('upd').hidden = !on;
     if (on) $('updTitle').textContent = 'Вышла версия ' + v;
   }
-  $('ver').textContent = 'Kadr ' + VER;
+  $('ver').textContent = 'disappear ' + VER;
   if (CREDITS.length) {
     CREDITS.forEach(function (c, i) {
       if (i) $('creditNames').appendChild(document.createTextNode(', '));
@@ -274,7 +358,13 @@
     e.preventDefault();
     try { parent.postMessage({ kadr: 'go', url: a.href }, '*'); } catch (x) {}
   });
-  chrome.storage.onChanged.addListener(function (ch, area) { if (area === 'local' && ch.updLatest) showUpd(ch.updLatest.newValue); });
+  chrome.storage.onChanged.addListener(function (ch, area) {
+    if (area !== 'local') return;
+    if (ch.updLatest) showUpd(ch.updLatest.newValue);
+    if (ch.reactList) reacts = okReacts(ch.reactList.newValue) || REACTS;
+    if (ch.quickReact) prefs.quickReact = qrId(ch.quickReact.newValue);
+    if (ch.reactList || ch.quickReact) renderQr();
+  });
   function setIcons(name) {
     prefs.icons = name;
     renderOpts();
@@ -296,7 +386,7 @@
     chrome.permissions.request({ origins: K.HOSTS }, function (ok) { if (ok) $('perm').hidden = true; });
   });
 
-  store.get(['theme', 'seed', 'skin', 'menuEntry', 'ckeTint', 'shadows', 'fx', 'icons', 'postSize', 'updLatest'], function (d) {
+  store.get(['theme', 'seed', 'skin', 'menuEntry', 'ckeTint', 'shadows', 'fx', 'icons', 'postSize', 'updLatest', 'quickReact', 'reactList', 'qrOpen', 'tweaksOpen'], function (d) {
     d = d || {};
     cur = { theme: d.theme || K.OFF, seed: d.seed || null };
     if (/^#[0-9a-f]{6}$/i.test(d.seed || '')) seed = d.seed.toLowerCase();
@@ -307,11 +397,17 @@
     prefs.fx = d.fx === 'glass' || d.fx === 'material' ? d.fx : 'plain';
     prefs.icons = d.icons === 'solar' || d.icons === 'remix' ? d.icons : 'native';
     prefs.postSize = d.postSize === 'l' || d.postSize === 'xl' ? d.postSize : 'm';
+    prefs.quickReact = qrId(d.quickReact);
+    reacts = okReacts(d.reactList) || REACTS;
+    openQr(d.qrOpen === true, false);
+    openTweaks(d.tweaksOpen === true, false);
     showUpd(d.updLatest);
     slidersFromSeed();
     paintCustom();
     render();
     renderOpts();
+    renderQr();
     checkPerm();
+    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('ready'); }); });
   });
 })();

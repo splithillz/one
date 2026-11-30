@@ -4,18 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Kadr — LS Project Forum Themes</title>
+<title>disappear — LS Project Forum Themes</title>
 <link rel="stylesheet" href="popup.css">
 <script src="env.js"></script>
 </head>
 <body>
   <header class="top">
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="18" class="logo-bg"/>
-      <path d="M16 25v-5a4 4 0 0 1 4-4h5M39 16h5a4 4 0 0 1 4 4v5M48 39v5a4 4 0 0 1-4 4h-5M25 48h-5a4 4 0 0 1-4-4v-5" class="logo-frame"/>
-      <circle cx="32" cy="32" r="7.5" class="logo-dot"/>
-    </svg>
-    <h1 class="brand">Kadr <span class="chip">LS Forum</span></h1>
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" class="logo-bg"/><circle cx="32" cy="32" r="23.4" class="logo-ring"/><path d="M32.00 25.00L32.00 21.00M35.50 25.94L37.50 22.47M38.06 28.50L41.53 26.50M39.00 32.00L43.00 32.00M38.06 35.50L41.53 37.50M35.50 38.06L37.50 41.53M32.00 39.00L32.00 43.00M28.50 38.06L26.50 41.53M25.94 35.50L22.47 37.50M25.00 32.00L21.00 32.00M25.94 28.50L22.47 26.50M28.50 25.94L26.50 22.47" class="logo-ray logo-ray1"/><path d="M32.00 18.20L32.00 13.20M38.90 20.05L41.40 15.72M43.95 25.10L48.28 22.60M45.80 32.00L50.80 32.00M43.95 38.90L48.28 41.40M38.90 43.95L41.40 48.28M32.00 45.80L32.00 50.80M25.10 43.95L22.60 48.28M20.05 38.90L15.72 41.40M18.20 32.00L13.20 32.00M20.05 25.10L15.72 22.60M25.10 20.05L22.60 15.72" class="logo-ray logo-ray2"/></svg>
+    <h1 class="brand">disappear <span class="chip">LS Forum</span></h1>
     <a class="ibtn" id="openSite" href="https://forum.ls-project.com/" target="_blank" rel="noopener" title="Открыть форум" aria-label="Открыть форум"></a>
     <button class="ibtn" id="closeSheet" type="button" title="Закрыть" aria-label="Закрыть"></button>
   </header>
@@ -26,7 +22,7 @@
   </div>
 
   <div class="banner upd" id="upd" hidden>
-    <p><b id="updTitle">Вышла новая версия</b><br>Скачать её можно в теме Kadr на форуме.</p>
+    <p><b id="updTitle">Вышла новая версия</b><br>Скачать её можно в теме расширения на форуме.</p>
     <a class="btn" id="updBtn" href="https://forum.ls-project.com/index.php?/topic/924-x/" target="_blank" rel="noopener">Скачать</a>
   </div>
 
@@ -46,14 +42,6 @@
         <span id="menuLabel">Кнопка «Тема»</span>
         <button class="switch" id="menuSwitch" type="button" role="switch" aria-checked="true" aria-labelledby="menuLabel"><i></i></button>
       </div>
-      <div class="opt dep" title="Значки на панели редактора сообщений — цветом темы">
-        <span id="ckeLabel">Цветные иконки редактора</span>
-        <button class="switch" id="ckeSwitch" type="button" role="switch" aria-checked="true" aria-labelledby="ckeLabel"><i></i></button>
-      </div>
-      <div class="opt dep">
-        <span id="shadowLabel">Тени</span>
-        <button class="switch" id="shadowSwitch" type="button" role="switch" aria-checked="true" aria-labelledby="shadowLabel"><i></i></button>
-      </div>
       <div class="opt wide dep">
         <span id="fxLabel">Стиль</span>
         <div class="seg" id="fxSeg" role="radiogroup" aria-labelledby="fxLabel">
@@ -62,22 +50,57 @@
           <button type="button" role="radio" data-fx="material">Material</button>
         </div>
       </div>
-      <div class="opt wide dep" title="Размер текста в постах и личных сообщениях">
-        <span id="fsLabel">Текст постов</span>
-        <div class="seg fs" id="fsSeg" role="radiogroup" aria-labelledby="fsLabel">
-          <button type="button" role="radio" data-fs="m" aria-label="Обычный">А</button>
-          <button type="button" role="radio" data-fs="l" aria-label="Крупнее">А</button>
-          <button type="button" role="radio" data-fs="xl" aria-label="Ещё крупнее">А</button>
+      <section class="grp" id="qrGrp">
+        <button class="grp-h" id="qrBtn" type="button" aria-expanded="false" aria-controls="qrBody">
+          <span class="grp-t"><span class="grp-n">Быстрая реакция</span><span class="grp-s" id="qrSub">Выкл</span></span>
+          <span class="qr-cur" id="qrCur"></span>
+          <span class="chev"></span>
+        </button>
+        <div class="grp-b" id="qrBody">
+          <div class="grp-in">
+            <div class="grp-pad">
+              <div class="qr-grid" id="qrGrid" role="radiogroup" aria-label="Быстрая реакция"></div>
+              <p class="grp-note">Тап по кнопке реакции под постом сразу ставит выбранную. Другую — удержи кнопку, на компьютере — наведи на неё.</p>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="opt wide dep" title="Значки форума: родные, Solar или Remix">
-        <span id="icLabel">Иконки</span>
-        <div class="seg" id="icSeg" role="radiogroup" aria-labelledby="icLabel">
-          <button type="button" role="radio" data-ic="native">Форум</button>
-          <button type="button" role="radio" data-ic="solar">Solar</button>
-          <button type="button" role="radio" data-ic="remix">Remix</button>
+      </section>
+      <section class="grp" id="tweaksGrp">
+        <button class="grp-h" id="tweaksBtn" type="button" aria-expanded="false" aria-controls="tweaksBody">
+          <span class="grp-t"><span class="grp-n">Мелкие настройки</span><span class="grp-s">Редактор, тени, текст, иконки</span></span>
+          <span class="chev"></span>
+        </button>
+        <div class="grp-b" id="tweaksBody">
+          <div class="grp-in">
+            <div class="grp-pad">
+              <div class="sub dep" title="Значки на панели редактора сообщений — цветом темы">
+                <span id="ckeLabel">Цветные иконки редактора</span>
+                <button class="switch" id="ckeSwitch" type="button" role="switch" aria-checked="true" aria-labelledby="ckeLabel"><i></i></button>
+              </div>
+              <div class="sub dep">
+                <span id="shadowLabel">Тени</span>
+                <button class="switch" id="shadowSwitch" type="button" role="switch" aria-checked="true" aria-labelledby="shadowLabel"><i></i></button>
+              </div>
+              <div class="sub wide dep" title="Размер текста в постах и личных сообщениях">
+                <span id="fsLabel">Текст постов</span>
+                <div class="seg fs" id="fsSeg" role="radiogroup" aria-labelledby="fsLabel">
+                  <button type="button" role="radio" data-fs="m" aria-label="Обычный">А</button>
+                  <button type="button" role="radio" data-fs="l" aria-label="Крупнее">А</button>
+                  <button type="button" role="radio" data-fs="xl" aria-label="Ещё крупнее">А</button>
+                </div>
+              </div>
+              <div class="sub wide dep" title="Значки форума: родные, Solar или Remix">
+                <span id="icLabel">Иконки</span>
+                <div class="seg" id="icSeg" role="radiogroup" aria-labelledby="icLabel">
+                  <button type="button" role="radio" data-ic="native">Форум</button>
+                  <button type="button" role="radio" data-ic="solar">Solar</button>
+                  <button type="button" role="radio" data-ic="remix">Remix</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   </main>
 

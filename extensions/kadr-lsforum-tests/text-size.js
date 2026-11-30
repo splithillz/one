@@ -40,6 +40,7 @@ async function run(kind) {
   check(k + 'ошибок скриптов нет', await page.evaluate(() => window.__errs), []);
   const pop = await ctx.newPage(); await pop.setViewportSize({ width: 380, height: 860 });
   await pop.goto(`chrome-extension://${id}/popup.html`); await sleep(500);
+  await pop.click('#tweaksBtn'); await sleep(600);
   await pop.click('[data-fs="xl"]'); await sleep(300);
   check(k + 'попап: размер текста сохраняется', await ctl.evaluate(() => new Promise((r) => chrome.storage.local.get('postSize', (d) => r(d.postSize)))), 'xl');
   check(k + 'попап: отмечена выбранная кнопка', await pop.evaluate(() => [...document.querySelectorAll('#fsSeg [aria-checked="true"]')].map((b) => b.dataset.fs)), ['xl']);
