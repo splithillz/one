@@ -132,7 +132,7 @@
 		raid.at = t;
 	}
 
-	var BUFF = { freeze: 5, nl: 8, shield: 25, kolPrice: 120, vpnPrice: 200, drop: .08 };
+	var BUFF = { freeze: 5, nl: 8, shield: 25, kolPrice: 120, vpnPrice: 200, drop: .08, spare: 2 };
 
 	var BAL = {
 		lvl: function () { return Math.max(0, raid.wins - Math.floor(raid.losses / 2)); },
@@ -763,6 +763,7 @@
 		},
 		artem: {
 			grant: [ 'Чистая работа. Держи VPN-щит, только против РКН. Не проеби.', 'Красиво, бля. Лови VPN-щит — штука редкая, жми с умом.', 'Накодил кое-что. VPN-щит, одна штука, редкость охуенная.' ],
+			spare: [ 'Колядки и щит у тебя уже есть, третий в руки не дам. Держи две головы.', 'Карманы полные, лопнешь. На тебе пару голов на чёрный рынок.', 'Баффов у тебя и так жопой жуй. Лови две головы и не ной.' ],
 			grantkol: [ 'Держи «Колядки». Боссу пиздец как не понравится.', '«Колядки», одна штука. Заморозит любого, но потом он озвереет.', 'Лови «Колядки». Только не жми когда попало, долбоёб.' ],
 			kolon: [ 'Колядки пошли! Бей, пока он во льду!', 'Щедрик-ведрик! Лупи его, пока стоит!', 'Заморозил! Пять секунд, не проеби!' ],
 			shieldon: [ 'Щит поднят. Держу связь, сколько смогу.', 'VPN-щит включён. РКН сейчас охуеет.', 'Щит пошёл. Потом будет больно, но пока — кайф.' ],
@@ -1112,11 +1113,13 @@
 				can.push('kol', 'kol', 'kol');
 			if (raid.buff < 1)
 				can.push('vpn', 'vpn');
-			drop = can.length ? can[Math.floor(Math.random() * can.length)] : null;
+			drop = can.length ? can[Math.floor(Math.random() * can.length)] : 'spare';
 			if (drop === 'kol')
 				raid.kol++;
 			else if (drop === 'vpn')
 				raid.buff++;
+			else
+				raid.heads += BUFF.spare;
 		}
 		raid.last = { boss: f.type, win: win, heads: delta, at: now() };
 		save(true);
@@ -1126,7 +1129,7 @@
 		catch (e) {}
 		say('fox', [ win ? quip('fox', 'win', { boss: BOSS[f.type] }) + ' +' + delta + ' ' + plural(delta, 'голова', 'головы', 'голов') + ' в копилку. Следующий босс через 12 часов.' : quip('fox', 'lose') + ' Минус ' + (-delta) + ' ' + plural(-delta, 'голова', 'головы', 'голов') + '. Почини башни в штабе и готовься: через 12 часов новый босс.' ], { top: true, auto: 2600 }).then(function () {
 			if (drop)
-				return say('artem', [ quip('artem', drop === 'kol' ? 'grantkol' : 'grant') ], { top: true, auto: 2400 });
+				return say('artem', [ quip('artem', drop === 'kol' ? 'grantkol' : drop === 'vpn' ? 'grant' : 'spare') ], { top: true, auto: 2400 });
 		});
 		refresh();
 	}

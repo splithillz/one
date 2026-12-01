@@ -1,6 +1,6 @@
-version=1.8.1-r1
-apk=luci-theme-kadr-full-1.8.1-r1.apk
-apk_sha256=efad6bc0e6a94b1c30fd7b42f96c6269e6477c6cf07363b94f9ad07093dc149b
-ipk=luci-theme-kadr-full_1.8.1-r1_all.ipk
-ipk_sha256=7524a6791dd4390954b21cb02acd2d687fe46bdc9f64eba5b6d78f091cb057b7
-note=Башни и ролтон сами чинятся медленнее — 3 единицы в час вместо 8 · В штабе прокачивается восстановление: 5 уровней по +1 в час, до прежних 8
+version=1.8.2-r1
+apk=luci-theme-kadr-full-1.8.2-r1.apk
+apk_sha256=fa02f0bb939f73151ced42393600b8d2cfbbd355993c6b4c627a93b5b5e40bf8
+ipk=luci-theme-kadr-full_1.8.2-r1_all.ipk
+ipk_sha256=ba0ed23ff232deb273d907d91c81cef71d8110f3a169e5090f8459809c48a8d6
+note=Если после победы выпал бафф Артёма, а Колядки и щит у тебя уже есть, Артём даёт вместо него 2 головы
