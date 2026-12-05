@@ -132,7 +132,7 @@
 		raid.at = t;
 	}
 
-	var BUFF = { freeze: 5, nl: 8, shield: 25, kolPrice: 120, vpnPrice: 200, drop: .08, spare: 2 };
+	var BUFF = { freeze: 5, nl: 8, shield: 25, kolPrice: 120, vpnPrice: 200, drop: .08 };
 
 	var BAL = {
 		lvl: function () { return Math.max(0, raid.wins - Math.floor(raid.losses / 2)); },
@@ -149,6 +149,7 @@
 		spit: function (g) { return Math.min(22, 5 + .9 * g); },
 		web: function (g) { return Math.min(5, 1 + .2 * g); },
 		webTaps: function () { return 5 + Math.floor(Math.random() * 3); },
+		spare: function (l) { return 2 + Math.floor(l / 3); },
 		reward: function (type, l, intact) { return 2 + Math.floor(l / 3) + (intact ? 1 : 0) + (type === 'rkn' ? 1 : 0); },
 		penalty: function (l) { return raid.heads > 0 ? Math.max(1, Math.round(raid.heads * Math.min(.35, .2 + l * .01))) : 0; },
 		dmgCost: function (n) { return Math.round(3 * Math.pow(1.45, n)); },
@@ -763,7 +764,7 @@
 		},
 		artem: {
 			grant: [ 'Чистая работа. Держи VPN-щит, только против РКН. Не проеби.', 'Красиво, бля. Лови VPN-щит — штука редкая, жми с умом.', 'Накодил кое-что. VPN-щит, одна штука, редкость охуенная.' ],
-			spare: [ 'Колядки и щит у тебя уже есть, третий в руки не дам. Держи две головы.', 'Карманы полные, лопнешь. На тебе пару голов на чёрный рынок.', 'Баффов у тебя и так жопой жуй. Лови две головы и не ной.' ],
+			spare: [ 'Колядки и щит у тебя уже есть, третий в руки не дам. Держи {n}.', 'Карманы полные, лопнешь. На тебе {n} на чёрный рынок.', 'Баффов у тебя и так жопой жуй. Лови {n} и не ной.' ],
 			grantkol: [ 'Держи «Колядки». Боссу пиздец как не понравится.', '«Колядки», одна штука. Заморозит любого, но потом он озвереет.', 'Лови «Колядки». Только не жми когда попало, долбоёб.' ],
 			kolon: [ 'Колядки пошли! Бей, пока он во льду!', 'Щедрик-ведрик! Лупи его, пока стоит!', 'Заморозил! Пять секунд, не проеби!' ],
 			shieldon: [ 'Щит поднят. Держу связь, сколько смогу.', 'VPN-щит включён. РКН сейчас охуеет.', 'Щит пошёл. Потом будет больно, но пока — кайф.' ],
@@ -1106,7 +1107,7 @@
 			raid.heads = Math.max(0, raid.heads + delta);
 			raid.losses++;
 		}
-		var drop = null;
+		var drop = null, spare = 0;
 		if (win && Math.random() < BUFF.drop) {
 			var can = [];
 			if (raid.kol < 1)
@@ -1118,8 +1119,10 @@
 				raid.kol++;
 			else if (drop === 'vpn')
 				raid.buff++;
-			else
-				raid.heads += BUFF.spare;
+			else {
+				spare = BAL.spare(f.lvl);
+				raid.heads += spare;
+			}
 		}
 		raid.last = { boss: f.type, win: win, heads: delta, at: now() };
 		save(true);
@@ -1129,7 +1132,7 @@
 		catch (e) {}
 		say('fox', [ win ? quip('fox', 'win', { boss: BOSS[f.type] }) + ' +' + delta + ' ' + plural(delta, 'голова', 'головы', 'голов') + ' в копилку. Следующий босс через 12 часов.' : quip('fox', 'lose') + ' Минус ' + (-delta) + ' ' + plural(-delta, 'голова', 'головы', 'голов') + '. Почини башни в штабе и готовься: через 12 часов новый босс.' ], { top: true, auto: 2600 }).then(function () {
 			if (drop)
-				return say('artem', [ quip('artem', drop === 'kol' ? 'grantkol' : drop === 'vpn' ? 'grant' : 'spare') ], { top: true, auto: 2400 });
+				return say('artem', [ quip('artem', drop === 'kol' ? 'grantkol' : drop === 'vpn' ? 'grant' : 'spare', { n: spare + ' ' + plural(spare, 'голову', 'головы', 'голов') }) ], { top: true, auto: 2400 });
 		});
 		refresh();
 	}

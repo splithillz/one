@@ -1,6 +1,6 @@
 version=1.8.2-r1
 apk=luci-theme-kadr-full-1.8.2-r1.apk
-apk_sha256=fa02f0bb939f73151ced42393600b8d2cfbbd355993c6b4c627a93b5b5e40bf8
+apk_sha256=87a3045f59ba7252cb16feb7e6f836a484e3f9f93e7b3b4e91a63d99997c05b3
 ipk=luci-theme-kadr-full_1.8.2-r1_all.ipk
-ipk_sha256=ba0ed23ff232deb273d907d91c81cef71d8110f3a169e5090f8459809c48a8d6
-note=Если после победы выпал бафф Артёма, а Колядки и щит у тебя уже есть, Артём даёт вместо него 2 головы
+ipk_sha256=5aad58e4b589f0ba19410444aaf1209c073d0f4beab861f6c191c805a14c926d
+note=Если после победы выпал бафф Артёма, а Колядки и щит у тебя уже есть, Артём даёт вместо него головы: 2 плюс 1 за каждые 3 уровня боссов
