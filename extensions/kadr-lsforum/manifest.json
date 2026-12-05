@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "disappear — LS Project Forum Themes",
   "short_name": "disappear",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Themes and a full redesign for forum.ls-project.com — on desktop and on the phone.",
   "icons": {
     "16": "icons/16.png",
@@ -17,7 +17,10 @@
     "*://forum.ls-project.com/*"
   ],
   "background": {
-    "service_worker": "bg.js"
+    "service_worker": "bg.js",
+    "scripts": [
+      "bg.js"
+    ]
   },
   "content_scripts": [
     {
