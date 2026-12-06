@@ -133,6 +133,18 @@
     if (flakes.length > n) flakes.length = n;
   }
 
+  function alpha(c) {
+    var m = /rgba?\(([^)]+)\)/.exec(c || '');
+    if (!m) return c && c !== 'transparent' ? 1 : 0;
+    var p = m[1].split(/[\s,\/]+/).filter(Boolean);
+    return p.length > 3 ? parseFloat(p[3]) : 1;
+  }
+
+  function solid(cs) {
+    return alpha(cs.backgroundColor) > .04 || cs.backgroundImage !== 'none' || (cs.boxShadow && cs.boxShadow !== 'none') ||
+      (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && alpha(cs.borderTopColor) > .04);
+  }
+
   function findSticky() {
     var c = document.querySelectorAll('#ipsLayout_header, #ipsLayout_header > header, .focus-sticky-header, #ipsLayout_header .ipsNavBar_primary');
     for (var i = 0; i < c.length; i++) {
@@ -288,7 +300,7 @@
       var r = el.getBoundingClientRect();
       if (r.width < 28 || r.height < 14) continue;
       var cs = getComputedStyle(el);
-      if (cs.visibility === 'hidden' || +cs.opacity < .2) continue;
+      if (cs.visibility === 'hidden' || +cs.opacity < .2 || !solid(cs)) continue;
       var cap = capOf.get(el);
       if (!cap || Math.abs(cap.w - r.width) > 6) {
         if (cap && cap.node) cap.node.remove();
