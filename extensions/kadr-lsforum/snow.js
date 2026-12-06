@@ -27,7 +27,7 @@
   var flakes = [], grains = [], caps = [], capOf = new WeakMap();
   var sprites = null, light = false, raf = 0, last = 0, tick = 0, clock = 0, running = false;
   var mouse = { x: -1e4, y: -1e4, vx: 0, vy: 0, t: 0 }, scrollY0 = 0, scrollAt = -1, sticky = null, scanTimer = 0, gustV = 0, gustT = 0;
-  var gov = { acc: 0, n: 0, level: 0 };
+  var gov = { acc: 0, n: 0, level: 0, slow: 0, prev: 0, probing: false, probeAt: 0 }, shownAt = 0, lastScan = -9;
   var docLayer = null, stickyLayer = null, layoutQueued = false;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
@@ -170,9 +170,8 @@
     } else if (stickyLayer && stickyLayer.parentNode) stickyLayer.remove();
   }
 
-  function newCap(el) {
-    var r = el.getBoundingClientRect(), box = el.matches('.ipsDataList, .ipsWidget, .lsp-server-widget, .ipsPagination');
-    var cs = getComputedStyle(el), half = Math.min(r.width, r.height) / 2;
+  function newCap(el, r, cs) {
+    var box = el.matches('.ipsDataList, .ipsWidget, .lsp-server-widget, .ipsPagination'), half = Math.min(r.width, r.height) / 2;
     var rL = Math.min(half, parseFloat(cs.borderTopLeftRadius) || 0), rR = Math.min(half, parseFloat(cs.borderTopRightRadius) || 0);
     var max = box ? 11 : clamp(r.height * .3, 5, 9), cw = 3, n = Math.max(4, Math.ceil(r.width / cw) + 1);
     var cap = { el: el, n: n, cw: cw, max: max, h: new Float32Array(n), base: new Float32Array(n), dr: new Float32Array(n), drMax: Math.max(rL, rR), sp: [], cool: -9, w: r.width, inSticky: false, node: null, dirty: true, paintAt: -9, rl: 0, rt: 0, l: 0, t: 0, vis: false, pad: 7, lift: 0 };
@@ -263,15 +262,26 @@
     }
   }
 
-  function place(cap) {
-    var layer = cap.inSticky ? stickyLayer : docLayer;
-    if (!layer) return;
-    if (!cap.node || cap.dirty) paintCap(cap);
-    if (cap.node.parentNode !== layer) layer.appendChild(cap.node);
-    var o = layer.getBoundingClientRect(), r = cap.el.getBoundingClientRect();
-    cap.rl = r.left - o.left;
-    cap.rt = r.top - o.top;
-    cap.node.style.transform = 'translate(' + (cap.rl - cap.pad).toFixed(1) + 'px,' + (cap.rt - cap.lift - cap.pad).toFixed(1) + 'px)';
+  function layoutAll() {
+    var dO = docLayer && docLayer.parentNode ? docLayer.getBoundingClientRect() : null;
+    var sO = stickyLayer && stickyLayer.parentNode ? stickyLayer.getBoundingClientRect() : null, i, c, o, r;
+    for (i = 0; i < caps.length; i++) {
+      c = caps[i];
+      o = c.inSticky ? sO : dO;
+      if (!o) { c.skip = true; continue; }
+      r = c.el.getBoundingClientRect();
+      c.skip = false;
+      c.rl = r.left - o.left;
+      c.rt = r.top - o.top;
+    }
+    for (i = 0; i < caps.length; i++) {
+      c = caps[i];
+      if (c.skip) continue;
+      if (!c.node || c.dirty) paintCap(c);
+      var layer = c.inSticky ? stickyLayer : docLayer;
+      if (c.node.parentNode !== layer) layer.appendChild(c.node);
+      c.node.style.transform = 'translate(' + (c.rl - c.pad).toFixed(1) + 'px,' + (c.rt - c.lift - c.pad).toFixed(1) + 'px)';
+    }
   }
 
   function dropCaps() {
@@ -282,6 +292,7 @@
   }
 
   function scan() {
+    lastScan = now();
     if (canvas) canvas.setAttribute('data-kdr-state', [ flakes.length, caps.length, grains.length, cfg.snow, cfg.snowSize, cfg.snowCaps ? 1 : 0, gov.level ].join(' '));
     root.setAttribute('data-kdr-caps', String(caps.length));
     if (!document.body) return;
@@ -293,34 +304,39 @@
       caps.forEach(function (c) { c.dirty = true; });
     }
     if (!cfg.snowCaps) { dropCaps(); return; }
-    ensureLayers();
-    var list = document.querySelectorAll(CAP_SEL), out = [];
-    for (var i = 0; i < list.length && out.length < 90; i++) {
-      var el = list[i];
-      if (el.closest(SKIP)) continue;
-      if (el.parentElement && el.parentElement.closest(CAP_SEL)) continue;
-      var r = el.getBoundingClientRect();
-      if (r.width < 28 || r.height < 14) continue;
+    var vh = window.innerHeight, list = document.querySelectorAll(CAP_SEL), near = [], out = [], i, el, r;
+    for (i = 0; i < list.length; i++) {
+      r = list[i].getBoundingClientRect();
+      if (r.width >= 28 && r.height >= 14 && r.bottom > -vh && r.top < vh * 2) near.push([ list[i], r ]);
+    }
+    for (i = 0; i < near.length && out.length < 48; i++) {
+      el = near[i][0];
+      r = near[i][1];
+      if (el.closest(SKIP) || (el.parentElement && el.parentElement.closest(CAP_SEL))) continue;
       var cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || +cs.opacity < .2 || !solid(cs)) continue;
       var cap = capOf.get(el);
-      if (!cap || Math.abs(cap.w - r.width) > 6) {
-        if (cap && cap.node) cap.node.remove();
-        cap = newCap(el);
+      if (cap && Math.abs(cap.w - r.width) > 6) {
+        if (cap.node) cap.node.remove();
+        cap = null;
+      }
+      if (!cap) {
+        cap = newCap(el, r, cs);
         capOf.set(el, cap);
       }
       cap.inSticky = !!(sticky && sticky.contains(el));
       out.push(cap);
     }
-    caps.forEach(function (c) { if (out.indexOf(c) < 0 && c.node) c.node.remove(); });
+    ensureLayers();
+    caps.forEach(function (c) { if (out.indexOf(c) < 0 && c.node && c.node.parentNode) c.node.remove(); });
     caps = out;
-    caps.forEach(place);
+    layoutAll();
   }
 
   function queueLayout() {
     if (layoutQueued) return;
     layoutQueued = true;
-    requestAnimationFrame(function () { layoutQueued = false; if (cfg.snowCaps) caps.forEach(place); });
+    setTimeout(function () { requestAnimationFrame(function () { layoutQueued = false; if (cfg.snowCaps) layoutAll(); }); }, 250);
   }
 
   function land(cap, x) {
@@ -350,7 +366,6 @@
       cap.h[i] = hh * .06;
     }
     paintCap(cap);
-    place(cap);
     root.setAttribute('data-kdr-shaken', String((+root.getAttribute('data-kdr-shaken') || 0) + 1));
     start();
   }
@@ -390,16 +405,25 @@
     if (!running) return;
     t /= 1000;
     if (tick) {
-      gov.acc += t - tick;
-      if (++gov.n >= 45) {
-        if (gov.acc / gov.n > .022 && gov.level < 2) gov.level++;
+      var iv = t - tick, busy = t - scrollAt < .5 || t - shownAt < 1;
+      if (!busy && iv < .25) { gov.acc += iv; gov.n++; }
+      if (gov.n >= 40) {
+        var avg = gov.acc / gov.n;
         gov.acc = 0;
         gov.n = 0;
+        if (gov.probing) {
+          gov.probing = false;
+          if (avg > .022) { gov.level = gov.prev; gov.probeAt = t + 20; }
+          else gov.probeAt = t + 8;
+        } else if (avg > .022) {
+          if (++gov.slow >= 2 && gov.level < 2) { gov.level++; gov.slow = 0; gov.probeAt = t + 8; }
+        } else gov.slow = 0;
+        if (!gov.probing && gov.level > 0 && t > gov.probeAt) { gov.prev = gov.level; gov.level--; gov.probing = true; }
       }
     }
     tick = t;
     var gap = gov.level === 2 ? 1 / 12 : gov.level === 1 ? 1 / 20 : 0;
-    if (last && gap && (t - last < gap || t - scrollAt < .25)) { raf = requestAnimationFrame(frame); return; }
+    if (last && gap && t - last < gap) { raf = requestAnimationFrame(frame); return; }
     var dt = last ? Math.min(gov.level ? .12 : .05, t - last) : .016;
     last = t;
     clock += dt;
@@ -418,7 +442,7 @@
       for (i = 0; i < caps.length; i++) {
         c = caps[i];
         var o = c.inSticky ? sO : dO;
-        if (!o) { c.vis = false; continue; }
+        if (!o || c.skip) { c.vis = false; continue; }
         c.l = o.left + c.rl;
         c.t = o.top + c.rt;
         c.vis = c.t > -20 && c.t < H + 20 && (c.inSticky || c.t > hb + 2);
@@ -518,6 +542,7 @@
       running = true;
       last = 0;
       tick = 0;
+      shownAt = now();
     }
     if (!raf) raf = requestAnimationFrame(frame);
   }
@@ -538,7 +563,7 @@
     scan();
     start();
     clearInterval(scanTimer);
-    scanTimer = setInterval(function () { if (!document.hidden) scan(); }, 900);
+    scanTimer = setInterval(function () { var t = now(); if (!document.hidden && (t - scrollAt > .3 || t - lastScan > 2)) scan(); }, 700);
   }
 
   function read(d) {
