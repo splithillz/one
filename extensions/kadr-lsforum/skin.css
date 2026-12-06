@@ -142,10 +142,21 @@ html.kadr-rd .ipsNavBar_primary > ul > li.ipsNavBar_active > a { background: var
 html.kadr-rd .ipsNavBar_primary > ul > li.ipsNavBar_active > a .ipsNavBar_active__identifier { display: none; }
 html.kadr-rd .ipsNavBar_secondary { border-radius: 16px; padding: 6px; }
 html.kadr-rd .ipsNavBar_secondary > li > a { border-radius: 10px; }
-html.kadr-rd .focus-search #elSearchField,
 html.kadr-rd .focus-mobile-search #elSearchField { border: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--k-line); transition: box-shadow .2s, background-color .2s; }
-html.kadr-rd .focus-search #elSearchField:focus,
 html.kadr-rd .focus-mobile-search #elSearchField:focus { box-shadow: inset 0 0 0 1.5px var(--k-acc); }
+html.kadr-rd .focus-search #elSearch { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--k-line); transition: box-shadow .2s, background-color .2s; }
+html.kadr-rd .focus-search #elSearch:focus-within { box-shadow: inset 0 0 0 1.5px var(--k-acc); }
+html.kadr-rd .focus-search #elSearchField { border: 0; border-radius: 14px 0 0 14px; box-shadow: none; background: transparent; }
+html.kadr-rd #elUserNav { box-shadow: none; }
+html.kadr-rd #elUserNav > li { border: 0; }
+html.kdr-snow-own .focus-event-fullscreen, html.kdr-snow-own .focus-landed-snow { display: none !important; }
+kdr-caps .kdr-spark {
+  position: absolute; display: block; width: 7px; height: 7px; pointer-events: none; opacity: 0;
+  background: linear-gradient(#fff, #fff) center / 1px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 1px no-repeat, radial-gradient(circle, #fff 0 1px, transparent 1.7px);
+  animation: kdr-twinkle 3s ease-in-out infinite;
+}
+@keyframes kdr-twinkle { 0%, 68%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 82% { opacity: 1; transform: scale(1) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { kdr-caps .kdr-spark { animation: none; } }
 html.kadr-rd[data-focus-scheme="light"] .focus-search #elSearch { background: var(--k-card); }
 
 @media (max-width: 767px) {
@@ -517,7 +528,8 @@ html.kadr-rd .ipsMenu:not(.ipsAnim) { transition: opacity .2s var(--k-out), tran
 @starting-style { html.kadr-rd .ipsMenu:not(.ipsAnim) { opacity: 0 !important; transform: translateY(-6px) scale(.97); } }
 html.kadr-rd .ipsMenu_item > a, html.kadr-rd .ipsMenu_item > span { border-radius: 10px; }
 html.kadr-rd .ipsMenu_sep hr { border-color: var(--k-line); }
-html.kadr-rd .ipsHovercard { border-radius: 20px; overflow: hidden; }
+html.kadr-rd .ipsHovercard { border-radius: 20px; overflow: visible; }
+html.kadr-rd .ipsHovercard .ipsHovercard_stem.ipsHovercard_stem { display: none; }
 html.kadr-rd .ipsDialog { border-radius: 22px; overflow: hidden; }
 html.kadr-rd .ipsDialog_title { font-weight: 750; }
 html.kadr-rd .ipsTooltip.ipsTooltip:not(.ipsComment_inlineQuoteTooltip) { background: var(--k-tx) !important; border-color: var(--k-tx) !important; color: var(--k-page); border-radius: 9px; padding: 5px 9px; font-weight: 600; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .6); }
@@ -658,12 +670,9 @@ html.kadr-rd.kadr-fx-glass[data-focus-scheme="light"] {
   --k-card2: rgba(255, 255, 255, .68);
   --k-ring: inset 0 0 0 1px rgba(255, 255, 255, .8), 0 0 0 1px rgba(15, 20, 30, .07);
 }
-html.kadr-rd.kadr-fx-glass :is(.ipsBox:not(.ipsBox .ipsBox), .cForumList .ipsDataList, .ipsWidget.ipsWidget_vertical, .ipsWidget.ipsWidget_horizontal, .ipsMenu,
-  .ipsBreadcrumb ul[data-role="breadcrumbList"] > li > a, #elMessageViewer article.ipsComment, #elMessageViewer > .ipsBox > .ipsAreaBackground_light, .ipsButtonBar, .ipsDialog) {
-  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
-}
+html.kadr-rd.kadr-fx-glass .ipsDialog { -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
 html.kadr-rd.kadr-fx-glass .ipsMenu { background-color: rgba(var(--theme-area_background_reset), .96); }
-html.kadr-rd.kadr-fx-glass :is(.ipsBox, .cForumList .ipsDataList, .ipsWidget, .ipsBreadcrumb ul[data-role="breadcrumbList"] > li > a, #elMessageViewer article.ipsComment, #elMessageViewer > .ipsBox > .ipsAreaBackground_light, .ipsButtonBar, .ipsDialog):has(.ipsMenu[style*="display: block"]) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.kadr-rd.kadr-fx-glass .ipsDialog:has(.ipsMenu[style*="display: block"]) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 html.kadr-rd.kadr-fx-material {
   --k-card: color-mix(in srgb, rgb(var(--theme-area_background_reset)) 93%, rgb(var(--theme-brand_primary)));

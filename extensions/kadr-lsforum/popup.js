@@ -187,7 +187,8 @@
     themeColor.content = 'rgb(' + v['--bg'].split(' ').join(',') + ')';
   }
 
-  var prefs = { skin: true, menuEntry: true, ckeTint: true, shadows: true, fx: 'plain', icons: 'native', postSize: 'm', quickReact: '' };
+  var prefs = { skin: true, menuEntry: true, ckeTint: true, shadows: true, fx: 'plain', icons: 'native', postSize: 'm', quickReact: '', snow: 'fall', snowSize: 'm', snowCaps: true };
+  var SNOW = { off: 'Без снега', soft: 'Мягкий', fall: 'Снег', storm: 'Метель' }, SNOW_SIZE = { s: 'мелкие', m: 'средние', l: 'крупные' };
   function renderOpts() {
     $('skinSwitch').setAttribute('aria-checked', String(prefs.skin));
     $('menuSwitch').setAttribute('aria-checked', String(prefs.menuEntry));
@@ -209,6 +210,20 @@
       b.tabIndex = on ? 0 : -1;
     });
     [].forEach.call(document.querySelectorAll('.dep'), function (o) { o.setAttribute('aria-disabled', String(!prefs.skin)); });
+    $('capsSwitch').setAttribute('aria-checked', String(prefs.snowCaps));
+    [].forEach.call($('snowSeg').querySelectorAll('[data-snow]'), function (b) {
+      var on = b.dataset.snow === prefs.snow;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    [].forEach.call($('snowSizeSeg').querySelectorAll('[data-snowsize]'), function (b) {
+      var on = b.dataset.snowsize === prefs.snowSize;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    $('snowSizeSeg').parentNode.setAttribute('aria-disabled', String(prefs.snow === 'off'));
+    var sub = prefs.snow === 'off' ? SNOW.off : SNOW[prefs.snow] + ', ' + SNOW_SIZE[prefs.snowSize];
+    $('snowSub').textContent = sub + (prefs.snowCaps ? ' · сугробы' : '');
   }
   function toggle(id, key) {
     $(id).addEventListener('click', function () {
@@ -223,6 +238,21 @@
   toggle('menuSwitch', 'menuEntry');
   toggle('ckeSwitch', 'ckeTint');
   toggle('shadowSwitch', 'shadows');
+  toggle('capsSwitch', 'snowCaps');
+  $('snowSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-snow]');
+    if (!b) return;
+    prefs.snow = b.dataset.snow;
+    store.set({ snow: prefs.snow });
+    renderOpts();
+  });
+  $('snowSizeSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-snowsize]');
+    if (!b) return;
+    prefs.snowSize = b.dataset.snowsize;
+    store.set({ snowSize: prefs.snowSize });
+    renderOpts();
+  });
   $('fxSeg').addEventListener('click', function (e) {
     var b = e.target.closest('[data-fx]');
     if (!b) return;
@@ -244,6 +274,8 @@
   segKeys('fxSeg', 'data-fx');
   segKeys('icSeg', 'data-ic');
   segKeys('fsSeg', 'data-fs');
+  segKeys('snowSeg', 'data-snow');
+  segKeys('snowSizeSeg', 'data-snowsize');
   segKeys('qrGrid', 'data-qr');
 
   function group(id, key) {
@@ -258,7 +290,7 @@
     set(false, false);
     return set;
   }
-  var openQr = group('qrGrp', 'qrOpen'), openTweaks = group('tweaksGrp', 'tweaksOpen');
+  var openQr = group('qrGrp', 'qrOpen'), openTweaks = group('tweaksGrp', 'tweaksOpen'), openSnow = group('snowGrp', 'snowOpen');
 
   var RBASE = 'https://forum.ls-project.com/uploads/reactions/';
   var REACTS = [
@@ -342,7 +374,7 @@
     $('upd').hidden = !on;
     if (on) $('updTitle').textContent = 'Вышла версия ' + v;
   }
-  $('ver').textContent = 'disappear ' + VER;
+  $('ver').textContent = 'diseup ' + VER;
   if (CREDITS.length) {
     CREDITS.forEach(function (c, i) {
       if (i) $('creditNames').appendChild(document.createTextNode(', '));
@@ -386,7 +418,7 @@
     chrome.permissions.request({ origins: K.HOSTS }, function (ok) { if (ok) $('perm').hidden = true; });
   });
 
-  store.get(['theme', 'seed', 'skin', 'menuEntry', 'ckeTint', 'shadows', 'fx', 'icons', 'postSize', 'updLatest', 'quickReact', 'reactList', 'qrOpen', 'tweaksOpen'], function (d) {
+  store.get(['theme', 'seed', 'skin', 'menuEntry', 'ckeTint', 'shadows', 'fx', 'icons', 'postSize', 'updLatest', 'quickReact', 'reactList', 'qrOpen', 'tweaksOpen', 'snow', 'snowSize', 'snowCaps', 'snowOpen'], function (d) {
     d = d || {};
     cur = { theme: d.theme || K.OFF, seed: d.seed || null };
     if (/^#[0-9a-f]{6}$/i.test(d.seed || '')) seed = d.seed.toLowerCase();
@@ -398,9 +430,13 @@
     prefs.icons = d.icons === 'solar' || d.icons === 'remix' ? d.icons : 'native';
     prefs.postSize = d.postSize === 'l' || d.postSize === 'xl' ? d.postSize : 'm';
     prefs.quickReact = qrId(d.quickReact);
+    prefs.snow = SNOW[d.snow] ? d.snow : 'fall';
+    prefs.snowSize = SNOW_SIZE[d.snowSize] ? d.snowSize : 'm';
+    prefs.snowCaps = d.snowCaps !== false;
     reacts = okReacts(d.reactList) || REACTS;
     openQr(d.qrOpen === true, false);
     openTweaks(d.tweaksOpen === true, false);
+    openSnow(d.snowOpen === true, false);
     showUpd(d.updLatest);
     slidersFromSeed();
     paintCustom();

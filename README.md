@@ -16,7 +16,7 @@
 |---|---|
 | **[Кадр для kinoarc](extensions/kadr-kinoarc/)**<br>Расширение: родные темы kinoarc.net и свой аватар | **[⬇ Скачать](https://github.com/splithillz/one/raw/main/releases/kadr-themes-kinoarc-v1.3.1.zip)**<br><sub>zip · 1.3.1 · 44 КБ</sub> |
 | **[Кадр для kinohub](extensions/kadr-kinohub/)**<br>Расширение: темы, новый дизайн, закладки и тайминги для on.kinohub.vip | **[⬇ Скачать](https://github.com/splithillz/one/raw/main/releases/kadr-themes-kinohub-v1.3.1.zip)**<br><sub>zip · 1.3.1 · 153 КБ</sub> |
-| **[disappear для форума LS Project](extensions/kadr-lsforum/)**<br>Расширение: новый облик forum.ls-project.com, темы, Monet, стили, быстрая реакция | **[⬇ Скачать](https://github.com/splithillz/one/raw/main/releases/disappear-lsforum-v1.6.1.zip)**<br><sub>zip · 1.6.1 · 235 КБ · Chrome и Firefox</sub> |
+| **[diseup для форума LS Project](extensions/kadr-lsforum/)**<br>Расширение: новый облик forum.ls-project.com, темы, Monet, стили, быстрая реакция, снег | **[⬇ Скачать](https://github.com/splithillz/one/raw/main/releases/diseup-lsforum-v1.7.0.zip)**<br><sub>zip · 1.7.0 · 229 КБ · Chrome и Firefox</sub> |
 | **[Кадр для LuCI](openwrt/luci-theme-kadr/)**<br>Тема для роутера на OpenWrt и для podkop. Ставится [одной командой](#кадр-для-luci) | **[⬇ apk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-1.7.5-r1.apk)** <sub>для 25.12</sub><br>**[⬇ ipk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr_1.7.5-r1_all.ipk)** <sub>для 24.10</sub> |
 | **[Кадр для LuCI, полная версия](openwrt/luci-theme-kadr/)**<br>То же оформление плюс жуки, метавселенная, рейд-боссы и общие для всех устройств настройки на роутере | **[⬇ apk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full-1.8.2-r1.apk)** <sub>для 25.12</sub><br>**[⬇ ipk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full_1.8.2-r1_all.ipk)** <sub>для 24.10</sub> |
 
@@ -54,9 +54,9 @@
 
 <br clear="right">
 
-### disappear для форума LS Project
+### diseup для форума LS Project
 
-<img src="docs/kadr-lsforum-popup.png" alt="Окно расширения disappear для форума" width="260" align="right">
+<img src="docs/kadr-lsforum-popup.png" alt="Окно расширения diseup для форума" width="260" align="right">
 
 - Новый дизайн всего forum.ls-project.com в стилистике kinoarc. Разделы, кнопки и меню остаются на своих местах.
 - 10 тем и свой цвет, каждая на тёмной и на белой схеме форума. Monet White, Dark и Black по палитре Material You.
@@ -64,17 +64,18 @@
 - Размер текста постов и иконки на выбор: родные, Solar или Remix.
 - У ника — значок его группы в цвете плашки: корона, гаечный ключ, щит с уровнем и другие, с подсказкой при наведении.
 - Быстрая реакция: выбранная реакция ставится одним тапом по кнопке под постом.
+- Свой снегопад и сугробы на кнопках, которые стряхиваются наведением; сила снега настраивается.
 - На телефоне — кнопка «Тема» в панели форума и шторка с настройками.
 - Само проверяет, вышла ли новая версия.
 
-[![Скачать zip 1.6.1 · 235 КБ](https://img.shields.io/badge/%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-zip%201.6.1%20%C2%B7%20235%20%D0%9A%D0%91-0f7a52?style=for-the-badge&labelColor=1b1f23)](https://github.com/splithillz/one/raw/main/releases/disappear-lsforum-v1.6.1.zip)
+[![Скачать zip 1.7.0 · 229 КБ](https://img.shields.io/badge/%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-zip%201.7.0%20%C2%B7%20229%20%D0%9A%D0%91-0f7a52?style=for-the-badge&labelColor=1b1f23)](https://github.com/splithillz/one/raw/main/releases/diseup-lsforum-v1.7.0.zip)
 [![Описание и установка](https://img.shields.io/badge/%D0%BE%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B8%20%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0-%E2%86%92-30363d?style=for-the-badge&labelColor=1b1f23)](extensions/kadr-lsforum/)
 
 Ещё: [тесты по живому форуму](extensions/kadr-lsforum-tests/) · [промо-картинки и текст](docs/promo/kadr-lsforum/)
 
 <br clear="right">
 
-<img src="docs/kadr-lsforum.png" alt="Форум LS Project с disappear: тема Cobalt, стиль «Стекло»" width="100%">
+<img src="docs/kadr-lsforum.png" alt="Форум LS Project с diseup: тема Cobalt, стиль «Стекло»" width="100%">
 
 ### Как поставить расширение
 
@@ -132,8 +133,8 @@ one/
 ├── extensions/              расширения для браузера
 │   ├── kadr-kinoarc/        Кадр для kinoarc
 │   ├── kadr-kinohub/        Кадр для kinohub
-│   ├── kadr-lsforum/        disappear для форума LS Project
-│   └── kadr-lsforum-tests/  прогон disappear по живому форуму перед выпуском
+│   ├── kadr-lsforum/        diseup для форума LS Project
+│   └── kadr-lsforum-tests/  прогон diseup по живому форуму перед выпуском
 ├── openwrt/
 │   └── luci-theme-kadr/     Кадр для LuCI
 ├── releases/                готовые архивы и пакеты
@@ -146,5 +147,5 @@ one/
 
 - Кадр для LuCI — Apache-2.0, основан на luci-theme-bootstrap из OpenWrt ([LICENSE](openwrt/luci-theme-kadr/LICENSE)).
 - Шрифт Onest — SIL Open Font License 1.1, текст лицензии лежит рядом со шрифтом.
-- Иконки Solar, Remix и Tabler в disappear для форума — [iconsets/LICENSES.txt](extensions/kadr-lsforum/iconsets/LICENSES.txt).
+- Иконки Solar, Remix и Tabler в diseup для форума — [iconsets/LICENSES.txt](extensions/kadr-lsforum/iconsets/LICENSES.txt).
 - Остальные проекты пока без отдельной лицензии.

@@ -4,7 +4,7 @@ function paint(v) {
   var on = !!v && verNum(v) > verNum(VER);
   chrome.action.setBadgeText({ text: on ? '1' : '' });
   if (on) chrome.action.setBadgeBackgroundColor({ color: '#ff5a4f' });
-  chrome.action.setTitle({ title: on ? 'disappear — вышла версия ' + v : 'disappear — LS Project Forum Themes' });
+  chrome.action.setTitle({ title: on ? 'diseup — вышла версия ' + v : 'diseup — LS Project Forum Themes' });
 }
 function init() { chrome.storage.local.get('updLatest', function (d) { paint(d && d.updLatest); }); }
 chrome.runtime.onStartup.addListener(init);
