@@ -172,13 +172,16 @@
 
   function newCap(el) {
     var r = el.getBoundingClientRect(), box = el.matches('.ipsDataList, .ipsWidget, .lsp-server-widget, .ipsPagination');
-    var rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    var cs = getComputedStyle(el), half = Math.min(r.width, r.height) / 2;
+    var rL = Math.min(half, parseFloat(cs.borderTopLeftRadius) || 0), rR = Math.min(half, parseFloat(cs.borderTopRightRadius) || 0);
     var max = box ? 11 : clamp(r.height * .3, 5, 9), cw = 3, n = Math.max(4, Math.ceil(r.width / cw) + 1);
-    var cap = { el: el, n: n, cw: cw, max: max, h: new Float32Array(n), base: new Float32Array(n), sp: [], cool: -9, w: r.width, inSticky: false, node: null, dirty: true, paintAt: -9, rl: 0, rt: 0, l: 0, t: 0, vis: false, pad: 7, lift: 0 };
+    var cap = { el: el, n: n, cw: cw, max: max, h: new Float32Array(n), base: new Float32Array(n), dr: new Float32Array(n), drMax: Math.max(rL, rR), sp: [], cool: -9, w: r.width, inSticky: false, node: null, dirty: true, paintAt: -9, rl: 0, rt: 0, l: 0, t: 0, vis: false, pad: 7, lift: 0 };
     var a = rand(0, 9), b = rand(0, 9);
     for (var i = 0; i < n; i++) {
       var u = i / (n - 1), x = u * r.width;
-      var edge = Math.min(1, Math.min(x, r.width - x) / Math.max(6, rad * 1.2 + 4));
+      cap.dr[i] = x < rL ? rL - Math.sqrt(Math.max(0, rL * rL - (rL - x) * (rL - x))) : x > r.width - rR ? rR - Math.sqrt(Math.max(0, rR * rR - (x - r.width + rR) * (x - r.width + rR))) : 0;
+      var dl = rL ? x / (rL * 1.15 + 3) : x / 5, dR = rR ? (r.width - x) / (rR * 1.15 + 3) : (r.width - x) / 5;
+      var edge = Math.min(1, dl, dR);
       var noise = .5 + .28 * Math.sin(u * 9.7 + a) + .17 * Math.sin(u * 23.1 + b) + .08 * Math.sin(u * 51 + a * 2);
       cap.base[i] = edge * edge * (3 - 2 * edge);
       cap.h[i] = max * clamp(noise, .2, 1) * cap.base[i] * rand(.55, .8);
@@ -188,7 +191,7 @@
   }
 
   function paintCap(cap) {
-    var pad = 7, lift = cap.max * 1.1, w = cap.w + pad * 2, h = lift + pad * 2 + 6, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var pad = 7, lift = cap.max * 1.1, w = cap.w + pad * 2, h = lift + pad * 2 + 6 + cap.drMax, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (!cap.node) {
       cap.node = document.createElement('div');
       cap.node.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none';
@@ -210,22 +213,21 @@
     for (i = 0; i < n; i++) if (cap.h[i] > peak) peak = cap.h[i];
     cap.node.style.visibility = peak < .4 ? 'hidden' : '';
     if (peak >= .4) {
+      var X = function (k) { return Math.min(l + k * cw, l + cap.w); };
       g.beginPath();
-      g.moveTo(l - .5, top + 1.2);
-      var px = l - .5, py = top - cap.h[0];
-      g.lineTo(px, py);
+      var px = X(0), py = top + cap.dr[0] - cap.h[0];
+      g.moveTo(px, py);
       for (i = 1; i < n; i++) {
-        x = Math.min(l + i * cw, l + cap.w + .5);
-        y = top - cap.h[i];
+        x = X(i);
+        y = top + cap.dr[i] - cap.h[i];
         g.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
         px = x; py = y;
       }
-      g.lineTo(l + cap.w + .5, top - cap.h[n - 1]);
-      g.lineTo(l + cap.w + .5, top + 1.2);
-      for (i = n - 1; i >= 0; i -= 2) {
-        x = l + i * cw;
-        var drop = cap.h[i] / cap.max;
-        g.lineTo(Math.min(x, l + cap.w), top + 1.4 + drop * drop * (1.6 + 1.4 * Math.sin(i * 1.7 + cap.n)));
+      g.lineTo(px, py);
+      for (i = n - 1; i >= 0; i--) {
+        var b = cap.base[i], fill = cap.h[i] / cap.max;
+        y = top + cap.dr[i] + b * (1.3 + fill * fill * (1.4 + 1.3 * Math.sin(i * 1.7 + cap.n)));
+        g.lineTo(X(i), y);
       }
       g.closePath();
       var gr = g.createLinearGradient(0, top - cap.max, 0, top + 3);
@@ -257,7 +259,7 @@
       }
       el.style.display = cap.h[ci] < 2.2 || light ? 'none' : '';
       el.style.left = (l + ci * cw - 3.5) + 'px';
-      el.style.top = (top - cap.h[ci] * .55 - 3.5) + 'px';
+      el.style.top = (top + cap.dr[ci] - cap.h[ci] * .55 - 3.5) + 'px';
     }
   }
 
@@ -343,7 +345,7 @@
       if (hh < 1) continue;
       var k = Math.min(3, Math.ceil(hh / 3.5));
       for (var j = 0; j < k && grains.length < 900; j++) {
-        grains.push({ x: r.left + i * cap.cw + rand(-1, 1), y: r.top - hh * Math.random(), vx: rand(-45, 45) + mouse.vx * .05, vy: rand(-70, 10), r: rand(.7, 1.9), life: rand(.9, 1.6) });
+        grains.push({ x: r.left + i * cap.cw + rand(-1, 1), y: r.top + cap.dr[i] - hh * Math.random(), vx: rand(-45, 45) + mouse.vx * .05, vy: rand(-70, 10), r: rand(.7, 1.9), life: rand(.9, 1.6) });
       }
       cap.h[i] = hh * .06;
     }
@@ -446,7 +448,7 @@
           for (var j = 0; j < caps.length; j++) {
             c = caps[j];
             if (!c.vis || f.x < c.l || f.x > c.l + c.w) continue;
-            var sfc = c.t - c.h[clamp(Math.round((f.x - c.l) / c.cw), 0, c.n - 1)];
+            var ci = clamp(Math.round((f.x - c.l) / c.cw), 0, c.n - 1), sfc = c.t + c.dr[ci] - c.h[ci];
             if (f.py < sfc && f.y >= sfc - 1 && Math.random() < .72) { land(c, f.x); spawn(f, true); break; }
           }
         }
