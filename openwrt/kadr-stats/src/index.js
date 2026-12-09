@@ -498,7 +498,8 @@ async function act(req, env, a) {
 		const st = [ DB.prepare('UPDATE appeals SET st = ?, reply = ?, by = ?, done = ? WHERE id = ?').bind(ok ? 'ok' : 'no', reply || null, a.who, t, ap.id) ];
 		if (ok)
 			st.push(DB.prepare('UPDATE players SET banned = 0, ban_reason = NULL, ban_by = NULL, ban_at = NULL WHERE id = ?').bind(p.id));
-		st.push(cmd(env, p.id, 'msg', { text: ok ? 'Апелляцию приняли, бан снят.' + (reply ? ' ' + reply : '') : 'Апелляцию отклонили.' + (reply ? ' Ответ: ' + reply : '') + ' Новую можно подать через сутки.', by: sign(a) }, a.who));
+		const said = reply ? (/[.!?…)]$/.test(reply) ? reply : reply + '.') : '';
+		st.push(cmd(env, p.id, 'msg', { text: ok ? 'Апелляцию приняли, бан снят.' + (said ? ' ' + said : '') : 'Апелляцию отклонили.' + (said ? ' Ответ: ' + said : '') + ' Новую можно подать через сутки.', by: sign(a) }, a.who));
 		await DB.batch(st);
 		tgt = p.id;
 		info = { nick: p.nick, ok: ok, reply: reply };
