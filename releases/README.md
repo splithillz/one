@@ -10,8 +10,8 @@
 | [luci-theme-kadr-1.7.5-r1.apk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-1.7.5-r1.apk) | Кадр для LuCI 1.7.5, OpenWrt 25.12 | `apk add --allow-untrusted` |
 | [luci-theme-kadr_1.7.5-r1_all.ipk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr_1.7.5-r1_all.ipk) | Кадр для LuCI 1.7.5, OpenWrt 24.10 | «Загрузить пакет…» в LuCI или `opkg install` |
 | [luci-theme-kadr-1.7.5.tar.gz](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-1.7.5.tar.gz) | Те же файлы темы для ручной раскладки в `/` | распаковать в корень роутера |
-| [luci-theme-kadr-full-1.8.4-r1.apk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full-1.8.4-r1.apk) | Кадр для LuCI 1.8.4, полная версия, OpenWrt 25.12 | `apk add --allow-untrusted`, сначала удалив обычную |
-| [luci-theme-kadr-full_1.8.4-r1_all.ipk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full_1.8.4-r1_all.ipk) | Кадр для LuCI 1.8.4, полная версия, OpenWrt 24.10 | `opkg install`, сначала удалив обычную |
-| [luci-theme-kadr-full-1.8.4.tar.gz](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full-1.8.4.tar.gz) | Файлы полной версии для ручной раскладки в `/` | распаковать в корень роутера |
+| [luci-theme-kadr-full-1.8.5-r1.apk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full-1.8.5-r1.apk) | Кадр для LuCI 1.8.5, полная версия, OpenWrt 25.12 | `apk add --allow-untrusted`, сначала удалив обычную |
+| [luci-theme-kadr-full_1.8.5-r1_all.ipk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full_1.8.5-r1_all.ipk) | Кадр для LuCI 1.8.5, полная версия, OpenWrt 24.10 | `opkg install`, сначала удалив обычную |
+| [luci-theme-kadr-full-1.8.5.tar.gz](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full-1.8.5.tar.gz) | Файлы полной версии для ручной раскладки в `/` | распаковать в корень роутера |
 
 Подробности — в README каждого проекта: [расширения](../extensions/), [роутер](../openwrt/luci-theme-kadr/). RP Speller теперь в репозитории [two](https://github.com/splithillz/two).
