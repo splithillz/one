@@ -1,6 +1,6 @@
-version=1.8.3-r1
-apk=luci-theme-kadr-full-1.8.3-r1.apk
-apk_sha256=9150c807591633f139f162bff387a5d28fa74fb6c162f1a11057ee17471ecd51
-ipk=luci-theme-kadr-full_1.8.3-r1_all.ipk
-ipk_sha256=17244162506bd39daf6c40209e55771183188477577f7a09d1b5d9b722fdce67
-note=Босс больше не начинает бой с первого клика
+version=1.8.4-r1
+apk=luci-theme-kadr-full-1.8.4-r1.apk
+apk_sha256=cbb51fe232a5ed1f5e9286aa29e19783ae8d961480d7cae87d403966235b7f13
+ipk=luci-theme-kadr-full_1.8.4-r1_all.ipk
+ipk_sha256=8b5f52f67da52343df6a60ee0b784859d20b429ae80eedaf82acaf207b069191
+note=В штабе появился теневой магазин Артёма — отдельный экран за плашкой «Теневой магазин Артёма» · В теневом магазине новые товары · Если проиграл с пустой копилкой, Лис больше не пишет «Минус 0 голов»

@@ -16,7 +16,7 @@
 	var BOSS = { anus: 'Анус', kumys: 'Кумысник', rkn: 'Командир РКН', spider: 'Паучиха' };
 	var WHO = { fox: [ 'Лис', '1' ], wolf: [ 'Волк', '2' ], timur: [ 'Тимурчик', '3' ], ilkin: [ 'Илькин', '4' ], artem: [ 'Артём', '' ] };
 	var WAVES = [ 6, 8, 10, 12, 14, 16, 18, 20 ];
-	var MAXDMG = 12, MAXREGEN = 5;
+	var MAXDMG = 12, MAXREGEN = 5, MAXSPIN = 5;
 	var SHOP = {
 		tower: { title: 'Башни', items: [ [ 'brick', 'Кирпич', 0 ], [ 'concrete', 'Бетон с неоном', 14 ], [ 'gold', 'Золото Буффало', 30 ] ] },
 		gun: { title: 'Стволы', items: [ [ 'steel', 'Сталь', 0 ], [ 'plasma', 'Плазма', 12 ], [ 'rocket', 'Ракетница', 22 ] ] },
@@ -61,7 +61,7 @@
 			skin: { tower: 'brick', gun: 'steel', shot: 'bolt', router: 'brick' },
 			own: [ 'tower:brick', 'gun:steel', 'shot:bolt', 'router:brick' ],
 			hp: { t0: 100, t1: 100, r: 100 }, off: { t0: false, t1: false },
-			at: now(), next: 0, wins: 0, losses: 0, buff: 0, kol: 0, seen: {}, fight: null, last: null
+			at: now(), next: 0, wins: 0, losses: 0, buff: 0, kol: 0, bd: 0, ins: 0, spins: 0, seen: {}, fight: null, last: null
 		};
 	}
 
@@ -95,6 +95,9 @@
 		o.losses = Math.max(0, Math.floor(+r.losses || 0));
 		o.buff = clamp(Math.floor(+r.buff || 0), 0, 1);
 		o.kol = clamp(Math.floor(+r.kol || 0), 0, 1);
+		o.bd = clamp(Math.floor(+r.bd || 0), 0, 1);
+		o.ins = clamp(Math.floor(+r.ins || 0), 0, 1);
+		o.spins = clamp(Math.floor(+r.spins || 0), 0, MAXSPIN);
 		o.seen = {};
 		Object.keys(r.seen && typeof r.seen === 'object' ? r.seen : {}).forEach(function (k) { o.seen[k] = !!r.seen[k]; });
 		o.fight = r.fight && +r.fight.at ? { at: +r.fight.at, id: String(r.fight.id || '') } : null;
@@ -132,7 +135,7 @@
 		raid.at = t;
 	}
 
-	var BUFF = { freeze: 5, nl: 8, shield: 25, kolPrice: 120, vpnPrice: 200, drop: .08 };
+	var BUFF = { freeze: 5, nl: 8, shield: 25, kolPrice: 120, vpnPrice: 200, drop: .08, bd: 1.5 }, SLOT = { stake: 2, pay: { jack: 20, triple: 8, pair: 3, miss: 0 }, sym: [ '7', '☠', '₽', '★' ] };
 
 	var BAL = {
 		lvl: function () { return Math.max(0, raid.wins - Math.floor(raid.losses / 2)); },
@@ -155,6 +158,8 @@
 		dmgCost: function (n) { return Math.round(3 * Math.pow(1.45, n)); },
 		repairCost: function () { return Math.ceil((300 - raid.hp.t0 - raid.hp.t1 - raid.hp.r) / 60); },
 		switchCost: 6,
+		bdCost: function (l) { return 3 + Math.floor(l / 4); },
+		insCost: function () { return Math.max(3, Math.ceil(raid.heads * .1)); },
 		bare: .5,
 		harm: [ 2, 1.5, 1 ]
 	};
@@ -472,7 +477,7 @@
 		c.restore();
 	}
 
-	var CSS = ".kadr-dlg{position:fixed;left:0;right:0;bottom:0;z-index:980;display:flex;justify-content:center;padding:0 16px max(16px,env(safe-area-inset-bottom));pointer-events:none}\n.kadr-dlg.k-top{top:76px;bottom:auto;padding-bottom:0}\n.kadr-dlg.k-top.k-under{top:calc(84px + var(--kadr-hud-h,92px))}\n.kadr-dlg.k-under .kadr-dlg-card{width:min(520px,100%);pointer-events:none}\n.kadr-dlg.k-under .kadr-dlg-hero{width:120px;height:136px}\n.kadr-dlg.k-under .kadr-dlg-next{pointer-events:auto}\n.kadr-dlg.k-under .kadr-dlg-text{min-height:0}\n.kadr-dlg button,.kadr-shop button{word-break:normal;overflow-wrap:normal}\n@media (min-width:601px){.kadr-dlg.k-modal .kadr-dlg-card{width:min(760px,100%)}.kadr-dlg.k-modal .kadr-dlg-hero{width:290px;height:320px}}\n.kadr-dlg.k-modal{top:0;align-items:flex-end;pointer-events:auto}\n.kadr-dlg-back{position:absolute;inset:0;background:rgb(0 0 0/.55) center/cover no-repeat;opacity:0;transition:opacity .25s}\n.kadr-dlg-back::after{content:\"\";position:absolute;inset:0;background:linear-gradient(to top,rgb(var(--k-bg)/.96) 8%,rgb(var(--k-bg)/.35))}\n.kadr-dlg.k-on .kadr-dlg-back{opacity:1}\n.kadr-dlg.k-out .kadr-dlg-back{opacity:0}\n.kadr-dlg-card{position:relative;display:flex;align-items:flex-end;gap:6px;width:min(660px,100%);pointer-events:auto;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .35s var(--k-spring)}\n.kadr-dlg.k-on .kadr-dlg-card{opacity:1;transform:none}\n.kadr-dlg.k-out .kadr-dlg-card{opacity:0;transform:translateY(10px)}\n.kadr-dlg-hero{flex:none;width:210px;height:236px;margin-bottom:-2px;filter:drop-shadow(0 10px 18px rgb(0 0 0/.35))}\n.kadr-dlg-box{flex:1;min-width:0;margin-bottom:10px;padding:14px 16px 12px;border-radius:20px;background:rgb(var(--k-s1));box-shadow:var(--k-pop);color:rgb(var(--k-tx));cursor:pointer}\n.kadr-dlg-name{margin-bottom:4px;color:rgb(var(--k-acc));font-size:14px;font-weight:800}\n.kadr-dlg-name i{color:rgb(var(--k-mut));font-style:normal;font-weight:600}\n.kadr-dlg-text{min-height:4.35em;font-size:15px;line-height:1.45}\n.kadr-dlg-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:10px}\n.kadr-dlg-next,.kadr-dlg-skip{height:34px;padding:0 16px;border:0;border-radius:11px;background:rgb(var(--k-acc));color:rgb(var(--k-ink));font:inherit;font-size:13px;font-weight:700;cursor:pointer}\n.kadr-dlg-skip{background:rgb(var(--k-ov)/.08);color:rgb(var(--k-tx))}\n.kadr-dlg-choice{display:grid;align-content:start;gap:3px;flex:1 1 210px;padding:10px 12px;border:0;border-radius:14px;background:rgb(var(--k-ov)/.06);box-shadow:var(--k-line);color:rgb(var(--k-tx));font:inherit;text-align:left;cursor:pointer;transition:transform .3s var(--k-spring)}\n.kadr-dlg-choice:active{transform:scale(.97)}\n.kadr-dlg-choice.primary{background:rgb(var(--k-acc)/.15);box-shadow:inset 0 0 0 1.5px rgb(var(--k-acc))}\n.kadr-dlg-choice strong{font-size:14px}\n.kadr-dlg-choice small{color:rgb(var(--k-tx2));font-size:12px;line-height:1.35}\n.kadr-raid-hud{position:fixed;top:76px;left:50%;z-index:760;width:min(430px,calc(100vw - 32px));padding:8px 12px 10px;border-radius:16px;background:rgb(var(--k-s1)/.94);box-shadow:var(--k-pop);color:rgb(var(--k-tx));opacity:0;transform:translate(-50%,-12px);transition:opacity .25s,transform .35s var(--k-spring);pointer-events:none}\n.kadr-raid-hud.k-on{opacity:1;transform:translate(-50%,0)}\n.kadr-raid-row{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}\n.kadr-raid-lvl{flex:1;color:rgb(var(--k-mut));font-size:12px;font-weight:600}\n.kadr-raid-mute{width:28px;height:28px;border:0;border-radius:9px;background:rgb(var(--k-ov)/.08);color:rgb(var(--k-tx));cursor:pointer;pointer-events:auto;position:relative}\n.kadr-raid-mute::before{content:\"\";position:absolute;inset:6px;background:currentColor;-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9Z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9Z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E\") center/contain no-repeat}\n.kadr-raid-mute.k-off::before{-webkit-mask-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9Z'/%3E%3Cpath d='m16 9 5 6M21 9l-5 6'/%3E%3C/svg%3E\");mask-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9Z'/%3E%3Cpath d='m16 9 5 6M21 9l-5 6'/%3E%3C/svg%3E\")}\n.kadr-raid-bar{position:relative;height:13px;margin-top:6px;border-radius:7px;background:rgb(var(--k-ov)/.1);overflow:hidden}\n.kadr-raid-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#d8312b,#ff8a3a);transition:width .15s}\n.kadr-raid-bar b{position:relative;display:block;color:#fff;font-size:10px;font-weight:800;line-height:13px;text-align:center;text-shadow:0 1px 2px rgb(0 0 0/.6)}\n.kadr-raid-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}\n.kadr-raid-chips:empty{display:none}\n.kadr-raid-chips span{padding:3px 8px;border-radius:8px;background:rgb(var(--k-ov)/.08);font-size:11.5px;font-weight:700}\n.kadr-raid-chips .cut{background:#d8312b;color:#fff}\n.kadr-raid-chips .shield{background:#2a6fb8;color:#fff}\n.kadr-raid-chips .inv,.kadr-raid-chips .hits{background:#efe0b4;color:#3a2a10}\n.kadr-raid-chips .lock{background:#7a3ab8;color:#fff}\n.kadr-raid-chips .vpn{background:#2a8a5a;color:#fff}\n.kadr-raid-chips .bare{background:#5a5f68;color:#fff}\n.kadr-raid-chips .frz{background:#3a7bd5;color:#fff}\n.kadr-raid-chips .nl{background:linear-gradient(90deg,#ff8a2a,#d8312b);color:#fff}.kadr-raid-chips .web{background:#7a2a8c;color:#fff}\n.kadr-raid-buffs{display:flex;gap:6px;margin-top:7px}\n.kadr-raid-buffs[hidden],.kadr-raid-buff[hidden]{display:none}\n.kadr-raid-buff{flex:1;height:30px;padding:0 10px;border:0;border-radius:10px;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;pointer-events:auto;box-shadow:inset 0 -2px 0 rgb(0 0 0/.2)}\n.kadr-raid-buff.kol{background:linear-gradient(135deg,#2f6fd0,#69c8ff)}\n.kadr-raid-buff.vpn{background:linear-gradient(135deg,#23704a,#4fcf86)}\n.kadr-raid-buff:active{transform:scale(.97)}\nhtml.kadr-mud #maincontent{filter:blur(2.6px) saturate(1.5) hue-rotate(18deg);animation:kadr-mud 2.2s ease-in-out infinite;transition:filter .4s}\nhtml.kadr-mud header{filter:blur(2px) saturate(1.4)}\n@keyframes kadr-mud{0%,100%{transform:none}50%{transform:translate(2px,-2px) rotate(.25deg)}}\n.kadr-raid-btn.k-ready::after{content:\"\";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#ff5a3a;box-shadow:0 0 0 2px rgb(var(--k-s1));animation:kadr-ready 1.4s ease-in-out infinite}\n@keyframes kadr-ready{50%{transform:scale(1.35)}}\n.kadr-shop-open .kadr-raid-btn{background:rgb(var(--k-ov)/.08);color:rgb(var(--k-tx))}\n.kadr-raid-scrim{position:fixed;inset:0;z-index:940;visibility:hidden;opacity:0;background:transparent;transition:opacity .25s,visibility 0s .25s}\n.kadr-shop-open .kadr-raid-scrim{visibility:visible;opacity:1;transition:opacity .25s,visibility 0s}\n.kadr-shop{position:fixed;inset:0;z-index:950;background:#0b0d10 center 35%/cover no-repeat;color:rgb(var(--k-tx));visibility:hidden;opacity:0;transition:opacity .25s ease,visibility 0s .25s}\n.kadr-shop::before{content:\"\";position:absolute;inset:0;background:radial-gradient(130% 95% at 50% 18%,rgb(6 8 12/.18),rgb(6 8 12/.78));pointer-events:none}\n.kadr-shop-open .kadr-shop{visibility:visible;opacity:1;transition:opacity .25s ease,visibility 0s}\n.kadr-shop-in{position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:max(28px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}\n.kadr-shop-panel{max-width:780px;margin:0 auto;padding:16px 18px 18px;border-radius:24px;background:rgb(var(--k-s1)/.86);box-shadow:0 24px 70px rgb(0 0 0/.5);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);transform:translateY(14px) scale(.985);transition:transform .4s var(--k-spring)}\n.kadr-shop-open .kadr-shop-panel{transform:none}\n.kadr-shop .kadr-sheet-head strong{font-size:20px}\n@media (min-width:900px){.kadr-shop-in{padding-top:64px}}\n.kadr-shop.k-busy .kadr-shop-body button{pointer-events:none;opacity:.6;transition:opacity .15s}\n.kadr-shop-hero{display:flex;align-items:flex-end;gap:10px;margin:4px 0 12px}\n.kadr-shop-cv{flex:none;width:112px;height:124px}\n.kadr-shop-say{flex:1;margin-bottom:12px;padding:10px 12px;border-radius:14px 14px 14px 4px;background:rgb(var(--k-ov)/.06);box-shadow:var(--k-line);font-size:13px;line-height:1.4}\n.kadr-shop-say b{display:block;margin-bottom:2px;color:rgb(var(--k-acc));font-size:12.5px}\n.kadr-shop-say i{color:rgb(var(--k-mut));font-style:normal}\n.kadr-shop-wallet{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 12px;border-radius:15px;background:rgb(var(--k-acc)/.1)}\n.kadr-shop-wallet strong{font-size:24px;font-weight:800;line-height:1}\n.kadr-shop-wallet small{color:rgb(var(--k-tx2));font-size:13px;font-weight:600}\n.kadr-shop-coin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6eef0,#cdb6bf 55%,#7d5b69 80%),#cdb6bf;box-shadow:inset 0 -7px 0 -2px #2a1530}\n.kadr-shop-state{flex-basis:100%;color:rgb(var(--k-mut));font-size:12.5px;font-weight:500}\n.kadr-shop-row>span{display:grid;gap:2px}\n.kadr-shop-hp{display:grid;gap:4px;margin-top:6px}\n.kadr-shop-hpi{display:grid;grid-template-columns:70px 1fr 38px;align-items:center;gap:8px;font-size:12px;font-weight:600}\n.kadr-shop-hpi em{color:rgb(var(--k-tx2));font-style:normal}\n.kadr-shop-hpi b{text-align:right}\n.kadr-shop-hpb{height:6px;overflow:hidden;border-radius:3px;background:rgb(var(--k-ov)/.1)}\n.kadr-shop-hpb i{display:block;height:100%}\n.kadr-shop-hpb .ok{background:#5bd36b}\n.kadr-shop-hpb .mid{background:#f2c14e}\n.kadr-shop-hpb .low{background:#f0544a}\n.kadr-shop-skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}\n.kadr-shop-skin{display:grid;justify-items:center;gap:4px;padding:10px 6px;border:0;border-radius:14px;background:rgb(var(--k-ov)/.045);box-shadow:var(--k-line);color:rgb(var(--k-tx));font:inherit;cursor:pointer;transition:transform .3s var(--k-spring)}\n.kadr-shop-skin:active{transform:scale(.95)}\n.kadr-shop-skin.k-on{background:rgb(var(--k-acc)/.1);box-shadow:inset 0 0 0 1.5px rgb(var(--k-acc))}\n.kadr-shop-skin strong{font-size:12.5px;text-align:center}\n.kadr-shop-skin small{color:rgb(var(--k-mut));font-size:11.5px}\n.kadr-shop-sw{width:44px;height:36px;border-radius:10px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.25)}\n.kadr-shop-pv{width:64px;height:58px}\n.kadr-shop-pv:not([width]){display:none}\n.sw-tower-brick{background:repeating-linear-gradient(0deg,#b8562f 0 6px,#d8c8b2 6px 7px)}\n.sw-tower-concrete{background:repeating-linear-gradient(0deg,#8f969b 0 6px,#3fe6c0 6px 7px)}\n.sw-tower-gold{background:repeating-linear-gradient(0deg,#d9a43a 0 6px,#fff1b8 6px 7px)}\n.sw-gun-steel{background:linear-gradient(#c3cdd4,#434c55)}\n.sw-gun-plasma{background:radial-gradient(circle at 70% 50%,#bff4ff 0 4px,transparent 6px),linear-gradient(#4a5a7a,#263048)}\n.sw-gun-rocket{background:radial-gradient(circle at 75% 50%,#d8442e 0 5px,transparent 6px),linear-gradient(#a07050,#3a2418)}\n.sw-shot-bolt{background:linear-gradient(100deg,transparent 30%,#ffd76a 30% 70%,#fff 70% 74%,transparent 74%),#1c1f24}\n.sw-shot-noodle{background:radial-gradient(circle at 50% 100%,transparent 6px,#f2cf6a 6px 8px,transparent 8px) 0 0/12px 10px,#5a2a12}\n.sw-shot-plasma{background:radial-gradient(circle,#ffffff 0 4px,#7fe8ff 5px 9px,transparent 12px),#152030}\n.sw-shot-rocket{background:linear-gradient(90deg,#ffaa3c 0 22%,#d9d9d9 22% 78%,#d8442e 78%),#1c1f24}\n.sw-router-brick{background:linear-gradient(#b6513f,#7a2e22)}\n.sw-router-rollton{background:linear-gradient(90deg,#d6261c,#f5b51e 50%,#d6261c)}\n@media (max-width:600px){.kadr-shop-in{padding:10px 10px max(16px,env(safe-area-inset-bottom))}.kadr-shop-panel{padding:12px 12px 14px;border-radius:20px;background:rgb(var(--k-s1)/.82)}}\n@media (max-width:600px){.kadr-dlg-hero{width:116px;height:138px}.kadr-dlg-box{padding:12px 14px 10px}.kadr-dlg-text{font-size:14px}.kadr-dlg-choice{flex-basis:100%}.kadr-dlg.k-top{top:70px}.kadr-dlg.k-top.k-under{top:calc(78px + var(--kadr-hud-h,92px))}.kadr-dlg.k-under .kadr-dlg-hero{width:96px;height:112px}.kadr-raid-hud{top:70px}}";
+	var CSS = ".kadr-dlg{position:fixed;left:0;right:0;bottom:0;z-index:980;display:flex;justify-content:center;padding:0 16px max(16px,env(safe-area-inset-bottom));pointer-events:none}\n.kadr-dlg.k-top{top:76px;bottom:auto;padding-bottom:0}\n.kadr-dlg.k-top.k-under{top:calc(84px + var(--kadr-hud-h,92px))}\n.kadr-dlg.k-under .kadr-dlg-card{width:min(520px,100%);pointer-events:none}\n.kadr-dlg.k-under .kadr-dlg-hero{width:120px;height:136px}\n.kadr-dlg.k-under .kadr-dlg-next{pointer-events:auto}\n.kadr-dlg.k-under .kadr-dlg-text{min-height:0}\n.kadr-dlg button,.kadr-shop button{word-break:normal;overflow-wrap:normal}\n@media (min-width:601px){.kadr-dlg.k-modal .kadr-dlg-card{width:min(760px,100%)}.kadr-dlg.k-modal .kadr-dlg-hero{width:290px;height:320px}}\n.kadr-dlg.k-modal{top:0;align-items:flex-end;pointer-events:auto}\n.kadr-dlg-back{position:absolute;inset:0;background:rgb(0 0 0/.55) center/cover no-repeat;opacity:0;transition:opacity .25s}\n.kadr-dlg-back::after{content:\"\";position:absolute;inset:0;background:linear-gradient(to top,rgb(var(--k-bg)/.96) 8%,rgb(var(--k-bg)/.35))}\n.kadr-dlg.k-on .kadr-dlg-back{opacity:1}\n.kadr-dlg.k-out .kadr-dlg-back{opacity:0}\n.kadr-dlg-card{position:relative;display:flex;align-items:flex-end;gap:6px;width:min(660px,100%);pointer-events:auto;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .35s var(--k-spring)}\n.kadr-dlg.k-on .kadr-dlg-card{opacity:1;transform:none}\n.kadr-dlg.k-out .kadr-dlg-card{opacity:0;transform:translateY(10px)}\n.kadr-dlg-hero{flex:none;width:210px;height:236px;margin-bottom:-2px;filter:drop-shadow(0 10px 18px rgb(0 0 0/.35))}\n.kadr-dlg-box{flex:1;min-width:0;margin-bottom:10px;padding:14px 16px 12px;border-radius:20px;background:rgb(var(--k-s1));box-shadow:var(--k-pop);color:rgb(var(--k-tx));cursor:pointer}\n.kadr-dlg-name{margin-bottom:4px;color:rgb(var(--k-acc));font-size:14px;font-weight:800}\n.kadr-dlg-name i{color:rgb(var(--k-mut));font-style:normal;font-weight:600}\n.kadr-dlg-text{min-height:4.35em;font-size:15px;line-height:1.45}\n.kadr-dlg-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:10px}\n.kadr-dlg-next,.kadr-dlg-skip{height:34px;padding:0 16px;border:0;border-radius:11px;background:rgb(var(--k-acc));color:rgb(var(--k-ink));font:inherit;font-size:13px;font-weight:700;cursor:pointer}\n.kadr-dlg-skip{background:rgb(var(--k-ov)/.08);color:rgb(var(--k-tx))}\n.kadr-dlg-choice{display:grid;align-content:start;gap:3px;flex:1 1 210px;padding:10px 12px;border:0;border-radius:14px;background:rgb(var(--k-ov)/.06);box-shadow:var(--k-line);color:rgb(var(--k-tx));font:inherit;text-align:left;cursor:pointer;transition:transform .3s var(--k-spring)}\n.kadr-dlg-choice:active{transform:scale(.97)}\n.kadr-dlg-choice.primary{background:rgb(var(--k-acc)/.15);box-shadow:inset 0 0 0 1.5px rgb(var(--k-acc))}\n.kadr-dlg-choice strong{font-size:14px}\n.kadr-dlg-choice small{color:rgb(var(--k-tx2));font-size:12px;line-height:1.35}\n.kadr-raid-hud{position:fixed;top:76px;left:50%;z-index:760;width:min(430px,calc(100vw - 32px));padding:8px 12px 10px;border-radius:16px;background:rgb(var(--k-s1)/.94);box-shadow:var(--k-pop);color:rgb(var(--k-tx));opacity:0;transform:translate(-50%,-12px);transition:opacity .25s,transform .35s var(--k-spring);pointer-events:none}\n.kadr-raid-hud.k-on{opacity:1;transform:translate(-50%,0)}\n.kadr-raid-row{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}\n.kadr-raid-lvl{flex:1;color:rgb(var(--k-mut));font-size:12px;font-weight:600}\n.kadr-raid-mute{width:28px;height:28px;border:0;border-radius:9px;background:rgb(var(--k-ov)/.08);color:rgb(var(--k-tx));cursor:pointer;pointer-events:auto;position:relative}\n.kadr-raid-mute::before{content:\"\";position:absolute;inset:6px;background:currentColor;-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9Z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9Z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E\") center/contain no-repeat}\n.kadr-raid-mute.k-off::before{-webkit-mask-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9Z'/%3E%3Cpath d='m16 9 5 6M21 9l-5 6'/%3E%3C/svg%3E\");mask-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9Z'/%3E%3Cpath d='m16 9 5 6M21 9l-5 6'/%3E%3C/svg%3E\")}\n.kadr-raid-bar{position:relative;height:13px;margin-top:6px;border-radius:7px;background:rgb(var(--k-ov)/.1);overflow:hidden}\n.kadr-raid-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#d8312b,#ff8a3a);transition:width .15s}\n.kadr-raid-bar b{position:relative;display:block;color:#fff;font-size:10px;font-weight:800;line-height:13px;text-align:center;text-shadow:0 1px 2px rgb(0 0 0/.6)}\n.kadr-raid-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}\n.kadr-raid-chips:empty{display:none}\n.kadr-raid-chips span{padding:3px 8px;border-radius:8px;background:rgb(var(--k-ov)/.08);font-size:11.5px;font-weight:700}\n.kadr-raid-chips .cut{background:#d8312b;color:#fff}\n.kadr-raid-chips .shield{background:#2a6fb8;color:#fff}\n.kadr-raid-chips .inv,.kadr-raid-chips .hits{background:#efe0b4;color:#3a2a10}\n.kadr-raid-chips .lock{background:#7a3ab8;color:#fff}\n.kadr-raid-chips .vpn{background:#2a8a5a;color:#fff}\n.kadr-raid-chips .bare{background:#5a5f68;color:#fff}\n.kadr-raid-chips .frz{background:#3a7bd5;color:#fff}\n.kadr-raid-chips .nl{background:linear-gradient(90deg,#ff8a2a,#d8312b);color:#fff}.kadr-raid-chips .web{background:#7a2a8c;color:#fff}\n.kadr-raid-buffs{display:flex;gap:6px;margin-top:7px}\n.kadr-raid-buffs[hidden],.kadr-raid-buff[hidden]{display:none}\n.kadr-raid-buff{flex:1;height:30px;padding:0 10px;border:0;border-radius:10px;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;pointer-events:auto;box-shadow:inset 0 -2px 0 rgb(0 0 0/.2)}\n.kadr-raid-buff.kol{background:linear-gradient(135deg,#2f6fd0,#69c8ff)}\n.kadr-raid-buff.vpn{background:linear-gradient(135deg,#23704a,#4fcf86)}\n.kadr-raid-buff:active{transform:scale(.97)}\nhtml.kadr-mud #maincontent{filter:blur(2.6px) saturate(1.5) hue-rotate(18deg);animation:kadr-mud 2.2s ease-in-out infinite;transition:filter .4s}\nhtml.kadr-mud header{filter:blur(2px) saturate(1.4)}\n@keyframes kadr-mud{0%,100%{transform:none}50%{transform:translate(2px,-2px) rotate(.25deg)}}\n.kadr-raid-btn.k-ready::after{content:\"\";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#ff5a3a;box-shadow:0 0 0 2px rgb(var(--k-s1));animation:kadr-ready 1.4s ease-in-out infinite}\n@keyframes kadr-ready{50%{transform:scale(1.35)}}\n.kadr-shop-open .kadr-raid-btn{background:rgb(var(--k-ov)/.08);color:rgb(var(--k-tx))}\n.kadr-raid-scrim{position:fixed;inset:0;z-index:940;visibility:hidden;opacity:0;background:transparent;transition:opacity .25s,visibility 0s .25s}\n.kadr-shop-open .kadr-raid-scrim{visibility:visible;opacity:1;transition:opacity .25s,visibility 0s}\n.kadr-shop{position:fixed;inset:0;z-index:950;background:#0b0d10 center 35%/cover no-repeat;color:rgb(var(--k-tx));visibility:hidden;opacity:0;transition:opacity .25s ease,visibility 0s .25s}\n.kadr-shop::before{content:\"\";position:absolute;inset:0;background:radial-gradient(130% 95% at 50% 18%,rgb(6 8 12/.18),rgb(6 8 12/.78));pointer-events:none}\n.kadr-shop-open .kadr-shop{visibility:visible;opacity:1;transition:opacity .25s ease,visibility 0s}\n.kadr-shop-in{position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:max(28px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}\n.kadr-shop-panel{max-width:780px;margin:0 auto;padding:16px 18px 18px;border-radius:24px;background:rgb(var(--k-s1)/.86);box-shadow:0 24px 70px rgb(0 0 0/.5);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);transform:translateY(14px) scale(.985);transition:transform .4s var(--k-spring)}\n.kadr-shop-open .kadr-shop-panel{transform:none}\n.kadr-shop .kadr-sheet-head strong{font-size:20px}\n@media (min-width:900px){.kadr-shop-in{padding-top:64px}}\n.kadr-shop.k-busy .kadr-shop-body button{pointer-events:none;opacity:.6;transition:opacity .15s}\n.kadr-shop-hero{display:flex;align-items:flex-end;gap:10px;margin:4px 0 12px}\n.kadr-shop-cv{flex:none;width:112px;height:124px}\n.kadr-shop-say{flex:1;margin-bottom:12px;padding:10px 12px;border-radius:14px 14px 14px 4px;background:rgb(var(--k-ov)/.06);box-shadow:var(--k-line);font-size:13px;line-height:1.4}\n.kadr-shop-say b{display:block;margin-bottom:2px;color:rgb(var(--k-acc));font-size:12.5px}\n.kadr-shop-say i{color:rgb(var(--k-mut));font-style:normal}\n.kadr-shop-wallet{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 12px;border-radius:15px;background:rgb(var(--k-acc)/.1)}\n.kadr-shop-wallet strong{font-size:24px;font-weight:800;line-height:1}\n.kadr-shop-wallet small{color:rgb(var(--k-tx2));font-size:13px;font-weight:600}\n.kadr-shop-coin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6eef0,#cdb6bf 55%,#7d5b69 80%),#cdb6bf;box-shadow:inset 0 -7px 0 -2px #2a1530}\n.kadr-shop-state{flex-basis:100%;color:rgb(var(--k-mut));font-size:12.5px;font-weight:500}\n.kadr-shop-row>span{display:grid;gap:2px}\n.kadr-shop-hp{display:grid;gap:4px;margin-top:6px}\n.kadr-shop-hpi{display:grid;grid-template-columns:70px 1fr 38px;align-items:center;gap:8px;font-size:12px;font-weight:600}\n.kadr-shop-hpi em{color:rgb(var(--k-tx2));font-style:normal}\n.kadr-shop-hpi b{text-align:right}\n.kadr-shop-hpb{height:6px;overflow:hidden;border-radius:3px;background:rgb(var(--k-ov)/.1)}\n.kadr-shop-hpb i{display:block;height:100%}\n.kadr-shop-hpb .ok{background:#5bd36b}\n.kadr-shop-hpb .mid{background:#f2c14e}\n.kadr-shop-hpb .low{background:#f0544a}\n.kadr-shop-skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}\n.kadr-shop-skin{display:grid;justify-items:center;gap:4px;padding:10px 6px;border:0;border-radius:14px;background:rgb(var(--k-ov)/.045);box-shadow:var(--k-line);color:rgb(var(--k-tx));font:inherit;cursor:pointer;transition:transform .3s var(--k-spring)}\n.kadr-shop-skin:active{transform:scale(.95)}\n.kadr-shop-skin.k-on{background:rgb(var(--k-acc)/.1);box-shadow:inset 0 0 0 1.5px rgb(var(--k-acc))}\n.kadr-shop-skin strong{font-size:12.5px;text-align:center}\n.kadr-shop-skin small{color:rgb(var(--k-mut));font-size:11.5px}\n.kadr-shop-sw{width:44px;height:36px;border-radius:10px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.25)}\n.kadr-shop-pv{width:64px;height:58px}\n.kadr-shop-pv:not([width]){display:none}\n.sw-tower-brick{background:repeating-linear-gradient(0deg,#b8562f 0 6px,#d8c8b2 6px 7px)}\n.sw-tower-concrete{background:repeating-linear-gradient(0deg,#8f969b 0 6px,#3fe6c0 6px 7px)}\n.sw-tower-gold{background:repeating-linear-gradient(0deg,#d9a43a 0 6px,#fff1b8 6px 7px)}\n.sw-gun-steel{background:linear-gradient(#c3cdd4,#434c55)}\n.sw-gun-plasma{background:radial-gradient(circle at 70% 50%,#bff4ff 0 4px,transparent 6px),linear-gradient(#4a5a7a,#263048)}\n.sw-gun-rocket{background:radial-gradient(circle at 75% 50%,#d8442e 0 5px,transparent 6px),linear-gradient(#a07050,#3a2418)}\n.sw-shot-bolt{background:linear-gradient(100deg,transparent 30%,#ffd76a 30% 70%,#fff 70% 74%,transparent 74%),#1c1f24}\n.sw-shot-noodle{background:radial-gradient(circle at 50% 100%,transparent 6px,#f2cf6a 6px 8px,transparent 8px) 0 0/12px 10px,#5a2a12}\n.sw-shot-plasma{background:radial-gradient(circle,#ffffff 0 4px,#7fe8ff 5px 9px,transparent 12px),#152030}\n.sw-shot-rocket{background:linear-gradient(90deg,#ffaa3c 0 22%,#d9d9d9 22% 78%,#d8442e 78%),#1c1f24}\n.sw-router-brick{background:linear-gradient(#b6513f,#7a2e22)}\n.sw-router-rollton{background:linear-gradient(90deg,#d6261c,#f5b51e 50%,#d6261c)}\n@media (max-width:600px){.kadr-shop-in{padding:10px 10px max(16px,env(safe-area-inset-bottom))}.kadr-shop-panel{padding:12px 12px 14px;border-radius:20px;background:rgb(var(--k-s1)/.82)}}\n@media (max-width:600px){.kadr-dlg-hero{width:116px;height:138px}.kadr-dlg-box{padding:12px 14px 10px}.kadr-dlg-text{font-size:14px}.kadr-dlg-choice{flex-basis:100%}.kadr-dlg.k-top{top:70px}.kadr-dlg.k-top.k-under{top:calc(78px + var(--kadr-hud-h,92px))}.kadr-dlg.k-under .kadr-dlg-hero{width:96px;height:112px}.kadr-raid-hud{top:70px}}\n.kadr-shop.k-shadow{--k-acc:88 230 140;--k-ink:4 26 12;--k-s1:9 15 11;--k-tx:224 240 228;--k-tx2:172 200 182;--k-mut:122 154 132;--k-ov:190 255 210;--k-line:inset 0 0 0 1px rgb(190 255 210/.08);background-image:var(--kadr-shadow-bg)!important;background-position:center 0}\n.kadr-shop.k-shadow::before{background:radial-gradient(120% 90% at 50% 8%,rgb(0 40 14/.2),rgb(2 8 4/.86)),repeating-linear-gradient(0deg,rgb(0 0 0/.2) 0 1px,transparent 1px 3px)}\n.kadr-shop.k-shadow .kadr-shop-panel{background:rgb(8 14 10/.86);box-shadow:0 0 0 1px rgb(88 230 140/.2),0 24px 70px rgb(0 0 0/.6)}\n.kadr-shop.k-shadow .kadr-shop-say b{text-shadow:0 0 10px rgb(88 230 140/.5)}\n.kadr-shop-back{display:none}\n.kadr-shop.k-shadow .kadr-shop-back{display:inline-flex;align-items:center;gap:6px;flex:none;height:34px;padding:0 12px 0 11px;border:0;border-radius:11px;background:rgb(var(--k-ov)/.08);box-shadow:var(--k-line);color:rgb(var(--k-tx));font:inherit;font-size:13px;font-weight:700;cursor:pointer}\n.kadr-shop-back::before{content:\"\";width:7px;height:7px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}\n.kadr-shop-door{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:10px 10px 10px 12px;border:0;border-radius:16px;background:linear-gradient(120deg,#07120b,#0d2416 60%,#133b23);box-shadow:inset 0 0 0 1px rgb(88 230 140/.35),0 6px 18px rgb(0 0 0/.22);color:#e2f2e6;font:inherit;text-align:left;cursor:pointer;transition:transform .3s var(--k-spring)}\n.kadr-shop-door:active{transform:scale(.98)}\n.kadr-shop-door>span:nth-child(2){display:grid;flex:1;gap:3px;min-width:0}\n.kadr-shop-door strong{color:#e2f2e6;font-size:14.5px;font-weight:800}\n.kadr-shop-door small{color:#9ccaab;font-size:12px;font-weight:500;line-height:1.3}\n.kadr-shop-door i{flex:none;height:34px;padding:0 16px;border-radius:11px;background:#58e68c;color:#04200c;font-style:normal;font-size:13px;font-weight:800;line-height:34px}\n.kadr-shop-ava{flex:none;width:50px;height:50px;border-radius:50%;background:#0a1a10 no-repeat 40% 2%/176% auto;box-shadow:0 0 0 2px #58e68c,0 0 14px rgb(88 230 140/.45)}\n.kadr-slot{display:flex;gap:6px;margin-top:8px}\n.kadr-slot i{display:grid;place-items:center;width:46px;height:50px;border-radius:11px;background:linear-gradient(#040906,#0f2016 50%,#040906);box-shadow:inset 0 0 0 1px rgb(88 230 140/.4),inset 0 7px 10px rgb(0 0 0/.6);color:#7dffb0;font-style:normal;font-size:25px;font-weight:900;line-height:1;text-shadow:0 0 9px rgb(88 230 140/.65);transition:filter .1s}\n.kadr-slot i.k-roll{filter:blur(1.3px)}\n.kadr-raid-chips .bd{background:#0e3a1e;color:#7dffb0}\n.kadr-raid-chips .ins{background:#3a3210;color:#ffe07a}";
 
 	(function () {
 		if (D.getElementById('kadr-raid-css'))
@@ -769,7 +774,18 @@
 			grantkol: [ 'Держи «Колядки». Боссу пиздец как не понравится.', '«Колядки», одна штука. Заморозит любого, но потом он озвереет.', 'Лови «Колядки». Только не жми когда попало, долбоёб.' ],
 			kolon: [ 'Колядки пошли! Бей, пока он во льду!', 'Щедрик-ведрик! Лупи его, пока стоит!', 'Заморозил! Пять секунд, не проеби!' ],
 			shieldon: [ 'Щит поднят. Держу связь, сколько смогу.', 'VPN-щит включён. РКН сейчас охуеет.', 'Щит пошёл. Потом будет больно, но пока — кайф.' ],
-			absorb: [ 'VPN-щит держит! Связь на месте.', 'Щит отработал. Турели в сети, сука!', 'РКН промахнулся. Мой щит, детка.' ]
+			absorb: [ 'VPN-щит держит! Связь на месте.', 'Щит отработал. Турели в сети, сука!', 'РКН промахнулся. Мой щит, детка.' ],
+			offshore: [ 'Офшор сработал. Босс полез в копилку, а там пусто. Лох.', 'Головы на Кипре, сука. Босс ушёл ни с чем.', 'Проебал, но ни одной головы не отдал. Вот за это я люблю офшоры.' ],
+			hello: [ 'Заходи, только тихо. Тимурчик думает, тут кладовка.', 'О, клиент. Головы с собой? Тогда разговариваем.', 'Чего надо? Тут всё мимо кассы.', 'Пароль не спрашиваю, я его и так знаю.' ],
+			kol: [ 'Колядки твои. Жми, когда босс у турелей, а не когда приспичит.', 'Держи Колядки. Заморозит любого, но потом не ной.', 'Колядки в кармане. Не проеби момент.' ],
+			vpn: [ 'Щит у тебя. Дорогой, сука, береги.', 'VPN-щит твой. Только против РКН, не перепутай.', 'Держи щит. РКН охуеет.' ],
+			bd: [ 'Залил бэкдор. Следующий бой турели бьют в полтора раза больнее.', 'Бэкдор в прошивке. Один бой — и он сам себя сотрёт, улик нет.', 'Подкрутил турели изнутри. Только Тимурчику не пизди.' ],
+			ins: [ 'Головы на Кипре. Проиграешь следующий бой — босс уйдёт ни с чем.', 'Офшор открыт. Один бой ты непотопляемый, сука.', 'Спрятал головы. Даже я не найду. Ну, я-то найду.' ],
+			jack: [ 'Три семёрки, блядь! Ты что, тоже хакер?', 'ДЖЕКПОТ! Сука, я этот автомат сам паял!', 'Три семёрки. Двадцать голов. Я в ахуе.' ],
+			triple: [ 'Три в ряд! Восемь голов, не трать всё сразу.', 'Тройка! Автомат сегодня добрый, сука.', 'Три одинаковых. Повезло, лошара.' ],
+			pair: [ 'Пара. Три головы, почти отбил.', 'Пара. Плюс одна, не радуйся.', 'Две одинаковых. Автомат тебя жалеет.' ],
+			miss: [ 'Мимо. Автомат сказал спасибо.', 'Пусто. Ещё разок? Ну давай, давай.', 'Не повезло. Автомат доволен, я тоже.', 'Мимо, сука. Казино всегда в плюсе.' ],
+			cold: [ 'Автомат остыл. Новые прокруты после следующего боя.', 'Хватит крутить, лудоман. Приходи после босса.' ]
 		}
 	};
 
@@ -1110,6 +1126,12 @@
 			freeze: 0, nl: 0, shieldOn: 0, lost: !!(saved && saved.lost && type === 'rkn'), holdAt: 0, net: saved && saved.net !== undefined ? !!saved.net : !!settings.bugNet,
 			atk: 2.5, phase: rand(18, 24), shieldT: rand(8, 12), dodge: rand(4, 7), retarget: 0, saveT: 0, drones: [ rand(0, TAU), rand(0, TAU) + Math.PI ]
 		};
+		F.bd = saved ? !!saved.bd : raid.bd > 0;
+		F.ins = saved ? !!saved.ins : raid.ins > 0;
+		if (!saved) {
+			raid.bd = 0;
+			raid.ins = 0;
+		}
 		raid.fight = { at: now(), id: fid };
 		save(true);
 		closeShop();
@@ -1151,11 +1173,12 @@
 			raid.wins++;
 		}
 		else {
-			delta = -BAL.penalty(f.lvl);
+			delta = f.ins ? 0 : -BAL.penalty(f.lvl);
 			raid.heads = Math.max(0, raid.heads + delta);
 			raid.losses++;
 		}
-		var drop = null, spare = 0;
+		raid.spins = 0;
+		var drop = null, spare = 0, hid = !win && f.ins && raid.heads > 0;
 		if (win && Math.random() < BUFF.drop) {
 			var can = [];
 			if (raid.kol < 1)
@@ -1178,9 +1201,11 @@
 			g.localStorage.removeItem(FKEY);
 		}
 		catch (e) {}
-		say('fox', [ win ? quip('fox', 'win', { boss: BOSS[f.type] }) + ' +' + delta + ' ' + plural(delta, 'голова', 'головы', 'голов') + ' в копилку. Следующий босс через 12 часов.' : quip('fox', 'lose') + ' Минус ' + (-delta) + ' ' + plural(-delta, 'голова', 'головы', 'голов') + '. Почини башни в штабе и готовься: через 12 часов новый босс.' ], { top: true, auto: 2600 }).then(function () {
+		say('fox', [ win ? quip('fox', 'win', { boss: BOSS[f.type] }) + ' +' + delta + ' ' + plural(delta, 'голова', 'головы', 'голов') + ' в копилку. Следующий босс через 12 часов.' : quip('fox', 'lose') + (delta ? ' Минус ' + (-delta) + ' ' + plural(-delta, 'голова', 'головы', 'голов') + '.' : '') + ' Почини башни в штабе и готовься: через 12 часов новый босс.' ], { top: true, auto: 2600 }).then(function () {
 			if (drop)
 				return say('artem', [ quip('artem', drop === 'kol' ? 'grantkol' : drop === 'vpn' ? 'grant' : 'spare', { n: spare + ' ' + plural(spare, 'голову', 'головы', 'голов') }) ], { top: true, auto: 2400 });
+			if (hid)
+				return say('artem', [ quip('artem', 'offshore') ], { top: true, auto: 2400 });
 		});
 		refresh();
 	}
@@ -1193,7 +1218,7 @@
 
 	function persist() {
 		try {
-			g.localStorage.setItem(FKEY, JSON.stringify({ type: F.type, lvl: F.lvl, g: F.g, hp: F.hp, max: F.max, s: F.s, k: F.k, start: F.start, lost: !!F.lost, net: !!F.net, at: now() }));
+			g.localStorage.setItem(FKEY, JSON.stringify({ type: F.type, lvl: F.lvl, g: F.g, hp: F.hp, max: F.max, s: F.s, k: F.k, start: F.start, lost: !!F.lost, net: !!F.net, bd: !!F.bd, ins: !!F.ins, at: now() }));
 		}
 		catch (e) {}
 	}
@@ -2715,6 +2740,10 @@
 			chips.push([ 'frz', 'Заморожен · ' + Math.ceil(F.freeze - F.t) + ' с' ]);
 		if (F.nl > F.t)
 			chips.push([ 'nl', 'neverloose · урон ×2 · ' + Math.ceil(F.nl - F.t) + ' с' ]);
+		if (F.bd)
+			chips.push([ 'bd', 'Бэкдор · турели ×1,5' ]);
+		if (F.ins)
+			chips.push([ 'ins', 'Офшор · без штрафа' ]);
 		if (hud.kb) {
 			var kOk = raid.kol > 0 && !F.freeze && !(F.nl > F.t) && F.boss.state !== 'dead' && F.boss.state !== 'gloat' && F.boss.state !== 'enter', sOk = F.type === 'rkn' && raid.buff > 0 && !F.shieldOn && !F.lost && F.boss.state !== 'dead' && F.boss.state !== 'gloat';
 			if (hud.kb.hidden === kOk)
@@ -2970,7 +2999,7 @@
 		var bb = bossBox(F.boss);
 		if (Math.hypot(x - bb.x, y - bb.y) > bb.r)
 			return false;
-		hitBoss(BAL.turret(), x, y, site, false);
+		hitBoss(BAL.turret() * (F.bd ? BUFF.bd : 1), x, y, site, false);
 		return true;
 	}
 
@@ -2982,9 +3011,18 @@
 		'Лапша Ролтон вместо снарядов урона не прибавляет. Зато красиво.',
 		'Проиграешь — заберут часть голов. Не копи их без дела, вкладывай в урон.',
 		'Босс приходит раз в двенадцать часов. Лис спросит, драться ли сейчас: бой начнётся только по кнопке «В бой».',
-		'Чёрный рынок Артёма — самое дорогое в штабе. Колядки и щит сильные, но потом босс звереет: neverloose, урон ×2.',
+		'У Артёма теневой магазин, вход ниже. Колядки и щит там сильные, но потом босс звереет: neverloose, урон ×2.',
 		'Без турелей тапы бьют вполсилы. Береги башни и не выключай их зря.',
 		'Паучиха пуляет паутиной в турели. Турель в паутине не стреляет и гниёт — тапни по паутине пять–семь раз, и она слетит.'
+	];
+	var ATIPS = [
+		'Тут не спрашивают, откуда головы. И куда — тоже.',
+		'Колядки морозят любого босса. Потом он звереет, так что бей, пока стоит.',
+		'Бэкдор — мой код в твоих турелях. Один бой шмаляют в полтора раза сильнее, потом он сам себя стирает.',
+		'Офшор прячет головы на один бой. Проиграешь — босс уйдёт ни с чем. Выиграешь — ну, деньги на ветер.',
+		'Автомат честный. Почти. Пять прокрутов между боссами, больше не дам — сам себя разоришь.',
+		'VPN-щит работает только против РКН. Против остальных — как зонтик против танка.',
+		'Тимурчик про мою лавку не знает. Ну, делает вид.'
 	];
 
 	function headerButton() {
@@ -3015,12 +3053,16 @@
 
 	function buildShop() {
 		var cv = E('canvas', 'kadr-shop-cv'), tip = E('span', 'kadr-shop-tip'), body = E('div', 'kadr-shop-body');
-		var close = E('button', 'kadr-ibtn kadr-close', [], { type: 'button', 'aria-label': 'Закрыть' });
+		var close = E('button', 'kadr-ibtn kadr-close', [], { type: 'button', 'aria-label': 'Закрыть' }), back = E('button', 'kadr-shop-back', [ 'Штаб' ], { type: 'button', 'aria-label': 'Назад в штаб' }), title = E('strong', null, [ 'Штаб Буффало' ]), who = E('b', null, [ 'Тимурчик' ]);
 		var panel = E('div', 'kadr-shop-panel', [
-			E('div', 'kadr-sheet-head', [ E('strong', null, [ 'Штаб Буффало' ]), close ]),
-			E('div', 'kadr-shop-hero', [ cv, E('div', 'kadr-shop-say', [ E('b', null, [ 'Тимурчик' ]), tip ]) ]),
+			E('div', 'kadr-sheet-head', [ back, title, close ]),
+			E('div', 'kadr-shop-hero', [ cv, E('div', 'kadr-shop-say', [ who, tip ]) ]),
 			body
 		]);
+		back.addEventListener('click', function (ev) {
+			ev.stopPropagation();
+			mode('hq');
+		});
 		var el = E('div', 'kadr-shop', [ E('div', 'kadr-shop-in', [ panel ]) ], { role: 'dialog', 'aria-label': 'Штаб Буффало', 'aria-modal': 'true' });
 		close.addEventListener('click', function (ev) {
 			ev.stopPropagation();
@@ -3030,7 +3072,7 @@
 		scrim.addEventListener('click', closeShop);
 		D.body.appendChild(scrim);
 		D.body.appendChild(el);
-		shop = { el: el, cv: cv, tip: tip, body: body, open: false, raf: 0, tipAt: 0, tipI: Math.floor(rand(0, TIPS.length)), pose: POSES.timur[0], from: POSES.timur[0], mixT: 1, blinkAt: 0, blinkEnd: 0, t0: g.performance.now() };
+		shop = { el: el, cv: cv, tip: tip, body: body, title: title, who: who, mode: 'hq', spin: null, open: false, raf: 0, tipAt: 0, tipI: Math.floor(rand(0, TIPS.length)), atI: Math.floor(rand(0, ATIPS.length)), pose: POSES.timur[0], from: POSES.timur[0], mixT: 1, blinkAt: 0, blinkEnd: 0, t0: g.performance.now() };
 		el.addEventListener('click', function (ev) {
 			ev.stopPropagation();
 			if (ev.target === el || ev.target.classList.contains('kadr-shop-in'))
@@ -3047,7 +3089,7 @@
 			return;
 		shop.tip.textContent = text;
 		shop.from = shop.cur || shop.pose;
-		shop.pose = nextPose('timur');
+		shop.pose = nextPose(keeper());
 		shop.mixT = 0;
 		shop.tipAt = g.performance.now() + 9000;
 	}
@@ -3064,9 +3106,17 @@
 			cv.height = Math.round(h * dpr);
 		}
 		if (ts > shop.tipAt) {
-			shop.tipI = (shop.tipI + 1) % TIPS.length;
-			setTip(TIPS[shop.tipI]);
+			if (shop.mode === 'shadow') {
+				shop.atI = (shop.atI + 1) % ATIPS.length;
+				setTip(ATIPS[shop.atI]);
+			}
+			else {
+				shop.tipI = (shop.tipI + 1) % TIPS.length;
+				setTip(TIPS[shop.tipI]);
+			}
 		}
+		if (shop.spin && !shop.spin.done)
+			reels(ts);
 		if (ts > shop.blinkAt) {
 			shop.blinkEnd = ts + 130;
 			shop.blinkAt = ts + rand(2400, 5600);
@@ -3075,7 +3125,86 @@
 		shop.cur = mixPose(shop.from, shop.pose, 1 - Math.pow(1 - shop.mixT, 3));
 		c.setTransform(dpr, 0, 0, dpr, 0, 0);
 		c.clearRect(0, 0, w, h);
-		drawHero(c, 'timur', w, h, shop.cur, (ts - shop.t0) / 1000, false, ts < shop.blinkEnd);
+		drawHero(c, keeper(), w, h, shop.cur, (ts - shop.t0) / 1000, false, ts < shop.blinkEnd);
+	}
+
+	function keeper() {
+		return shop && shop.mode === 'shadow' ? 'artem' : 'timur';
+	}
+
+	function mode(m, quiet) {
+		if (!shop)
+			return;
+		var sh = m === 'shadow';
+		shop.mode = sh ? 'shadow' : 'hq';
+		shop.el.classList.toggle('k-shadow', sh);
+		shop.title.textContent = sh ? 'Теневой магазин' : 'Штаб Буффало';
+		shop.who.textContent = sh ? 'Артём' : 'Тимурчик';
+		shop.el.setAttribute('aria-label', sh ? 'Теневой магазин Артёма' : 'Штаб Буффало');
+		if (sh && !shop.bg2) {
+			shop.bg2 = true;
+			shop.el.style.setProperty('--kadr-shadow-bg', 'url("' + DIR + 'hq.webp' + VQ + '")');
+		}
+		shop.pose = shop.from = shop.cur = POSES[keeper()][0];
+		shop.mixT = 1;
+		var sc = shop.el.querySelector('.kadr-shop-in');
+		if (sc)
+			sc.scrollTop = 0;
+		renderShop();
+		if (!quiet)
+			setTip(sh ? quip('artem', 'hello') : TIPS[shop.tipI]);
+	}
+
+	function openShadow() {
+		if (!shop || !shop.open)
+			return;
+		need([ 'hero-artem', 'hq' ]);
+		mode('shadow');
+		if (!raid.seen.shadow)
+			need([ 'hero-artem' ]).then(function () {
+				hint('shadow', 'artem', [
+					'О, нашёл мою лавку. Я Артём. Тимурчику ни слова.',
+					'Колядки и VPN-щит — баффы на бой. Дорогие, зато честно спизженные.',
+					'Бэкдор разгоняет турели на один бой, офшор прячет головы, если проиграешь. Оба сгорают за один бой, так что бери перед дракой.',
+					'А в углу автомат. Пять прокрутов между боссами, чаще не пущу.'
+				], { modal: true });
+			});
+	}
+
+	function roll() {
+		var k = slotRig, x = Math.random(), S = SLOT.sym, r;
+		slotRig = null;
+		if (!k)
+			k = x < .03 ? 'jack' : x < .09 ? 'triple' : x < .3 ? 'pair' : 'miss';
+		var mix = S.slice().sort(function () { return Math.random() - .5; });
+		if (k === 'jack')
+			r = [ '7', '7', '7' ];
+		else if (k === 'triple') {
+			var t = S[1 + Math.floor(Math.random() * (S.length - 1))];
+			r = [ t, t, t ];
+		}
+		else if (k === 'pair') {
+			r = [ mix[0], mix[0], mix[1] ];
+			r.sort(function () { return Math.random() - .5; });
+		}
+		else
+			r = mix.slice(0, 3);
+		return { kind: k, reels: r, win: SLOT.pay[k] };
+	}
+
+	function reels(ts) {
+		var sp = shop.spin, el = shop.body.querySelectorAll('.kadr-slot i'), e = ts - sp.t0;
+		for (var i = 0; i < el.length; i++) {
+			var stop = e > 650 + i * 380, ch = stop ? sp.reels[i] : SLOT.sym[(Math.floor(e / 70) + i * 2) % SLOT.sym.length];
+			if (el[i].textContent !== ch)
+				el[i].textContent = ch;
+			el[i].classList.toggle('k-roll', !stop);
+		}
+		if (e > 1500) {
+			sp.done = true;
+			renderShop();
+			setTip(quip('artem', sp.kind));
+		}
 	}
 
 	function openShop() {
@@ -3089,7 +3218,7 @@
 			shop.el.style.backgroundImage = 'url("' + DIR + 'hq-shop.webp' + VQ + '")';
 		}
 		regen();
-		renderShop();
+		mode('hq', true);
 		shop.open = true;
 		D.body.classList.add('kadr-shop-open');
 		D.body.classList.remove('kadr-palette-open', 'kadr-menu-open');
@@ -3124,7 +3253,7 @@
 		return Math.floor(m / 60) + ' ч ' + (m % 60) + ' мин';
 	}
 
-	var buying = false;
+	var buying = false, slotRig = null;
 
 	function buy(price, fn, line) {
 		if (buying)
@@ -3150,7 +3279,7 @@
 			save(true);
 			renderShop();
 			if (line)
-				setTip(line);
+				setTip(typeof line === 'function' ? line() : line);
 		};
 		(g.KadrSync && g.KadrSync.pull ? g.KadrSync.pull() : Promise.resolve()).then(go, go);
 	}
@@ -3172,13 +3301,24 @@
 		return E('div', 'kadr-opt kadr-shop-row', [ E('span', null, [ E('span', null, [ title ]), sub ? E('small', 'kadr-opt-sub', [ sub ]) : null, extra || null ]), b ]);
 	}
 
+	function wallet(b) {
+		var state = !built() ? 'Боссы придут, когда достроятся турели' : F ? 'Идёт бой с боссом ' + BOSS[F.type] : raid.next <= now() ? 'Босс у ролтона ждёт: бой начнётся, когда нажмёшь «В бой»' : 'Следующий босс через ' + left(raid.next - now());
+		var n = raid.heads - (shop.spin && !shop.spin.done ? shop.spin.win : 0);
+		b.appendChild(E('div', 'kadr-shop-wallet', [ E('span', 'kadr-shop-coin'), E('strong', null, [ String(n) ]), E('small', null, [ plural(n, 'голова', 'головы', 'голов') + ' боссов' ]), E('span', 'kadr-shop-state', [ state ]) ]));
+	}
+
+	function stash() {
+		return [ raid.kol ? 'Колядки' : '', raid.buff ? 'VPN-щит' : '', raid.bd ? 'бэкдор' : '', raid.ins ? 'офшор' : '' ].filter(Boolean);
+	}
+
 	function renderShop() {
 		if (!shop)
 			return;
+		if (shop.mode === 'shadow')
+			return renderShadow();
 		var b = shop.body, fighting = !!F, lvl = BAL.lvl();
 		b.textContent = '';
-		var state = !built() ? 'Боссы придут, когда достроятся турели' : fighting ? 'Идёт бой с боссом ' + BOSS[F.type] : raid.next <= now() ? 'Босс у ролтона ждёт: бой начнётся, когда нажмёшь «В бой»' : 'Следующий босс через ' + left(raid.next - now());
-		b.appendChild(E('div', 'kadr-shop-wallet', [ E('span', 'kadr-shop-coin'), E('strong', null, [ String(raid.heads) ]), E('small', null, [ plural(raid.heads, 'голова', 'головы', 'голов') + ' боссов' ]), E('span', 'kadr-shop-state', [ state ]) ]));
+		wallet(b);
 		var hpBox = E('span', 'kadr-shop-hp');
 		[ [ 't0', 'Турель Л' ], [ 't1', 'Турель П' ], [ 'r', 'Ролтон' ] ].forEach(function (p) {
 			var v = Math.round(hp(p[0]));
@@ -3208,15 +3348,13 @@
 				buy(function () { return raid.sw ? null : BAL.switchCost; }, function () { raid.sw = true; }, 'Поставил кнопки. Только не жми их во время боя без нужды.');
 			}, raid.heads < BAL.switchCost)
 		]));
-		b.appendChild(E('span', 'kadr-tiles-group kadr-opts-title', [ 'Чёрный рынок Артёма' ]));
-		b.appendChild(E('div', 'kadr-opts', [
-			raid.kol ? row('Колядки', 'Есть одна. Жми в бою: босс замерзает на ' + BUFF.freeze + ' с, потом звереет', 'Есть', null, true) : row('Колядки', 'Любой босс замерзает на ' + BUFF.freeze + ' с. После разморозки у него neverloose: урон ×2 на ' + BUFF.nl + ' с', 'Купить · ' + BUFF.kolPrice, function () {
-				buy(function () { return raid.kol ? null : BUFF.kolPrice; }, function () { raid.kol = 1; }, 'Колядки в кармане. Жми, когда босс у турелей.');
-			}, raid.heads < BUFF.kolPrice),
-			raid.buff ? row('VPN-щит', 'Есть один. Только против РКН', 'Есть', null, true) : row('VPN-щит', 'Только против РКН: ' + BUFF.shield + ' с связь держится. Потом ' + (settings.bugNet ? 'VPN выключен' : 'турели без связи') + ' до конца боя, а у босса neverloose', 'Купить · ' + BUFF.vpnPrice, function () {
-				buy(function () { return raid.buff ? null : BUFF.vpnPrice; }, function () { raid.buff = 1; }, 'Щит у тебя. Дорогой, сука, береги.');
-			}, raid.heads < BUFF.vpnPrice)
-		]));
+		var have = stash(), door = E('button', 'kadr-shop-door', [ E('span', 'kadr-shop-ava', [], { style: 'background-image:url("' + DIR + 'hero-artem.webp' + VQ + '")' }), E('span', null, [ E('strong', null, [ 'Теневой магазин Артёма' ]), E('small', null, [ have.length ? 'У тебя: ' + have.join(', ') : 'Колядки, VPN-щит, бэкдор в турели, офшор и автомат 777' ]) ]), E('i', null, [ 'Зайти' ]) ], { type: 'button' });
+		door.addEventListener('click', function (ev) {
+			ev.stopPropagation();
+			openShadow();
+		});
+		b.appendChild(E('span', 'kadr-tiles-group kadr-opts-title', [ 'Мимо кассы' ]));
+		b.appendChild(door);
 		var pvs = [];
 		Object.keys(SHOP).forEach(function (kind) {
 			b.appendChild(E('span', 'kadr-tiles-group kadr-opts-title', [ SHOP[kind].title ]));
@@ -3247,7 +3385,47 @@
 			b.appendChild(grid);
 		});
 		pvs.forEach(function (q) { preview(q[0], q[1], q[2], q[3]); });
-		b.appendChild(E('p', 'kadr-sheet-note', [ 'Побед ' + raid.wins + ' · поражений ' + raid.losses + ' · боссы ур. ' + (lvl + 1) + (raid.kol || raid.buff ? ' · у тебя: ' + [ raid.kol ? 'Колядки' : '', raid.buff ? 'VPN-щит' : '' ].filter(Boolean).join(', ') : '') ]));
+		b.appendChild(E('p', 'kadr-sheet-note', [ 'Побед ' + raid.wins + ' · поражений ' + raid.losses + ' · боссы ур. ' + (lvl + 1) + (have.length ? ' · у тебя: ' + have.join(', ') : '') ]));
+	}
+
+	function renderShadow() {
+		var b = shop.body, fighting = !!F, lvl = BAL.lvl(), bc = BAL.bdCost(lvl), ic = BAL.insCost(), spinning = !!(shop.spin && !shop.spin.done), left5 = MAXSPIN - raid.spins;
+		b.textContent = '';
+		wallet(b);
+		b.appendChild(E('span', 'kadr-tiles-group kadr-opts-title', [ 'Баффы на бой' ]));
+		b.appendChild(E('div', 'kadr-opts', [
+			raid.kol ? row('Колядки', 'Есть одна. Жми в бою: босс замерзает на ' + BUFF.freeze + ' с, потом звереет', 'Есть', null, true) : row('Колядки', 'Любой босс замерзает на ' + BUFF.freeze + ' с. После разморозки у него neverloose: урон ×2 на ' + BUFF.nl + ' с', 'Купить · ' + BUFF.kolPrice, function () {
+				buy(function () { return raid.kol ? null : BUFF.kolPrice; }, function () { raid.kol = 1; }, function () { return quip('artem', 'kol'); });
+			}, raid.heads < BUFF.kolPrice),
+			raid.buff ? row('VPN-щит', 'Есть один. Только против РКН', 'Есть', null, true) : row('VPN-щит', 'Только против РКН: ' + BUFF.shield + ' с связь держится. Потом ' + (settings.bugNet ? 'VPN выключен' : 'турели без связи') + ' до конца боя, а у босса neverloose', 'Купить · ' + BUFF.vpnPrice, function () {
+				buy(function () { return raid.buff ? null : BUFF.vpnPrice; }, function () { raid.buff = 1; }, function () { return quip('artem', 'vpn'); });
+			}, raid.heads < BUFF.vpnPrice)
+		]));
+		b.appendChild(E('span', 'kadr-tiles-group kadr-opts-title', [ 'Услуги на один бой' ]));
+		b.appendChild(E('div', 'kadr-opts', [
+			raid.bd ? row('Бэкдор в турели', 'Залит. В следующем бою турели бьют ×1,5', 'Есть', null, true) : row('Бэкдор в турели', fighting ? 'Заливается между боями' : 'Следующий бой турели бьют в полтора раза сильнее. Потом бэкдор сам себя стирает', 'Купить · ' + bc, function () {
+				buy(function () { return raid.bd ? null : BAL.bdCost(BAL.lvl()); }, peace(function () { raid.bd = 1; }), function () { return quip('artem', 'bd'); });
+			}, fighting || raid.heads < bc),
+			raid.ins ? row('Офшор', 'Открыт. Проиграешь следующий бой — босс не заберёт ни одной головы', 'Есть', null, true) : row('Офшор', fighting ? 'Открывается между боями' : 'Проиграешь следующий бой — босс не заберёт ни одной головы. Сгорает после боя, даже если победишь. Цена — десятая часть копилки', 'Купить · ' + ic, function () {
+				buy(function () { return raid.ins ? null : BAL.insCost(); }, peace(function () { raid.ins = 1; }), function () { return quip('artem', 'ins'); });
+			}, fighting || raid.heads < ic)
+		]));
+		var slot = E('span', null, [ !fighting && left5 > 0 ? E('small', 'kadr-opt-sub', [ 'Прокрутов до следующего боя: ' + left5 + ' из ' + MAXSPIN ]) : null, E('span', 'kadr-slot', (spinning ? [ '?', '?', '?' ] : shop.spin ? shop.spin.reels : [ '7', '7', '7' ]).map(function (c) { return E('i', null, [ c ]); })) ]);
+		b.appendChild(E('span', 'kadr-tiles-group kadr-opts-title', [ 'Автомат' ]));
+		b.appendChild(E('div', 'kadr-opts', [
+			row('Автомат 777', fighting ? 'Во время боя автомат не крутится' : left5 > 0 ? 'Ставка ' + money(SLOT.stake) + '. Три семёрки — ' + SLOT.pay.jack + ', три одинаковых — ' + SLOT.pay.triple + ', пара — ' + SLOT.pay.pair : 'Остыл. Новые прокруты после следующего боя', left5 > 0 ? 'Крутить · ' + SLOT.stake : 'Остыл', function () {
+				if (shop.spin && !shop.spin.done)
+					return;
+				buy(function () { return F || raid.spins >= MAXSPIN || (shop.spin && !shop.spin.done) ? null : SLOT.stake; }, peace(function () {
+					var o = roll();
+					raid.spins++;
+					raid.heads += o.win;
+					shop.spin = { kind: o.kind, reels: o.reels, win: o.win, t0: g.performance.now(), done: false };
+				}));
+			}, fighting || spinning || left5 <= 0 || raid.heads < SLOT.stake, slot)
+		]));
+		var have = stash();
+		b.appendChild(E('p', 'kadr-sheet-note', [ have.length ? 'У тебя: ' + have.join(', ') + '. Бэкдор и офшор сгорают после следующего боя' : 'Бэкдор и офшор действуют один следующий бой и сгорают после него' ]));
 	}
 
 	function preview(kind, id, cv, sw) {
@@ -3393,6 +3571,9 @@
 			dlg: function () { return dlg && dlg.steps ? { i: dlg.i, n: dlg.steps.length, hero: dlg.hero, text: dlg.full, typing: dlg.shown < dlg.full.length, choices: !!(dlg.steps[dlg.i] || {}).choices, queue: dlgQueue.length } : dlg ? { pending: true, queue: dlgQueue.length } : null; },
 			ask: function (force) { ask(!!force); },
 			later: function () { return laterUntil(); },
+			shadow: function () { openShadow(); },
+			mode: function () { return shop && shop.open ? shop.mode : null; },
+			rig: function (k) { slotRig = k; },
 			set: function (o) {
 				Object.keys(o).forEach(function (k) { raid[k] = o[k]; });
 				save(true);
