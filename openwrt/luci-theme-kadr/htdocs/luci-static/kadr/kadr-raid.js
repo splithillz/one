@@ -3408,9 +3408,14 @@
 		return [ raid.kol ? 'Колядки' : '', raid.buff ? 'VPN-щит' : '', raid.bd ? 'бэкдор' : '', raid.ins ? 'офшор' : '' ].filter(Boolean);
 	}
 
+	function shopSig() {
+		return [ shop.mode, !!F, built(), raid.next <= now() ? 0 : left(raid.next - now()), JSON.stringify(raid) ].join('|');
+	}
+
 	function renderShop() {
 		if (!shop)
 			return;
+		shop.sig = shopSig();
 		if (shop.mode === 'shadow')
 			return renderShadow();
 		var b = shop.body, fighting = !!F, lvl = BAL.lvl();
@@ -5038,7 +5043,9 @@
 	g.setInterval(function () {
 		if (!F && built()) {
 			resume();
-			refresh();
+			headerButton();
+			if (shop && shop.open && shop.sig !== shopSig())
+				renderShop();
 			if (active())
 				ask();
 		}
