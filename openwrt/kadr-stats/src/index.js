@@ -194,9 +194,21 @@ async function me(req, env) {
 	if (!m)
 		throw new Fail(401, 'auth', 'Нет пропуска');
 	const p = await env.DB.prepare('SELECT * FROM players WHERE id = ?').bind(m[1]).first();
-	if (!p || !same(p.tok, await sha(m[2])))
+	if (!p)
+		throw new Fail(401, 'gone', 'Такого игрока больше нет');
+	if (!same(p.tok, await sha(m[2])))
 		throw new Fail(401, 'auth', 'Пропуск не подходит');
 	return p;
+}
+
+async function rotate(req, env) {
+	const p = await me(req, env);
+	throttle('r:' + p.id, 10000);
+	const tok = rid(32), t = Date.now();
+	const r = await env.DB.prepare('UPDATE players SET tok = ? WHERE id = ? AND tok = ?').bind(await sha(tok), p.id, p.tok).run();
+	if (!r.meta || !r.meta.changes)
+		throw new Fail(409, 'race', 'Пропуск только что сменили, обнови страницу');
+	return json({ id: p.id, tok: tok, tt: t });
 }
 
 function judge(item, D, t, gap) {
@@ -756,6 +768,8 @@ async function route(req, env, ctx) {
 		return register(req, env);
 	if (M === 'POST' && path === '/v1/sync')
 		return sync(req, env);
+	if (M === 'POST' && path === '/v1/rotate')
+		return rotate(req, env);
 	if (M === 'POST' && path === '/v1/appeal')
 		return appeal(req, env);
 	if (M !== 'GET')

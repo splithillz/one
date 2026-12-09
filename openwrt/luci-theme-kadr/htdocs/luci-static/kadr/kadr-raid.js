@@ -113,6 +113,7 @@
 		if (typeof n.id === 'string' && /^[a-z0-9]{12}$/.test(n.id) && typeof n.tok === 'string' && /^[a-z0-9]{32}$/.test(n.tok)) {
 			o.id = n.id;
 			o.tok = n.tok;
+			o.tt = Math.max(0, Math.floor(+n.tt || 0));
 		}
 		else if (n.pend)
 			o.pend = 1;
@@ -140,7 +141,24 @@
 
 	var raid = load(), settings = {}, F = null, fid = Math.random().toString(36).slice(2, 10);
 
+	function freshTok() {
+		var n = raid.net, c;
+		try {
+			c = JSON.parse(g.localStorage.getItem(KEY));
+			c = c && c.net;
+		}
+		catch (e) {
+			c = null;
+		}
+		if (!n || !n.id || !c || c.id !== n.id || typeof c.tok !== 'string' || !/^[a-z0-9]{32}$/.test(c.tok) || c.tok === n.tok || (+c.tt || 0) <= (n.tt || 0))
+			return false;
+		n.tok = c.tok;
+		n.tt = +c.tt;
+		return true;
+	}
+
 	function save(push) {
+		freshTok();
 		try {
 			g.localStorage.setItem(KEY, JSON.stringify(raid));
 		}
@@ -3610,7 +3628,7 @@
 	var BOSS5 = { anus: [ 'Анусом', 'Анусу' ], kumys: [ 'Кумысником', 'Кумыснику' ], rkn: [ 'командиром РКН', 'командиру РКН' ], spider: [ 'Паучихой', 'Паучихе' ] };
 	var ITEM = { kol: 'Колядки', vpn: 'VPN-щит', bd: 'бэкдор в турели', ins: 'офшор', dmg: 'прокачка урона', regen: 'прокачка восстановления', sw: 'кнопка на турелях', repair: 'ремонт' };
 	var BUFFN = { kol: 'Колядки', vpn: 'VPN-щит', bd: 'бэкдор', ins: 'офшор' };
-	var net = { busy: false, timer: 0, nagT: 0, slow: 0, fail: 0, ok: 0, err: '', bugs: [ 0, 0 ], news: [], asking: false, banSaid: false, booted: false, lockAt: 0 };
+	var net = { busy: false, stale: '', timer: 0, nagT: 0, slow: 0, fail: 0, ok: 0, err: '', bugs: [ 0, 0 ], news: [], asking: false, banSaid: false, booted: false, lockAt: 0 };
 	var NICK_RE = null;
 	try {
 		NICK_RE = [ new RegExp('^[\\p{L}\\p{N}](?:[\\p{L}\\p{N} _.\\-]*[\\p{L}\\p{N}])?$', 'u'), new RegExp('\\p{L}', 'u') ];
@@ -3748,6 +3766,8 @@
 			return Promise.resolve(false);
 		if (!n.id)
 			return n.pend && !n.taken ? enroll().then(function () { return raid.net && raid.net.id ? flush() : false; }) : Promise.resolve(false);
+		if (net.stale === n.tok && !freshTok())
+			return Promise.resolve(false);
 		if (!netLock()) {
 			flushSoon(8000);
 			return Promise.resolve(false);
@@ -3775,7 +3795,16 @@
 				return acc.length > 0;
 			}
 			if (r.s === 401 && raid.net && raid.net.id === n.id) {
-				forget();
+				if (r.j.error === 'gone') {
+					forget();
+					return false;
+				}
+				if (freshTok() || raid.net.tok !== n.tok) {
+					flushSoon(800);
+					return false;
+				}
+				net.stale = n.tok;
+				net.err = 'пропуск этого браузера устарел, его сменили на другом устройстве. Новый подтянется с роутера в течение минуты, или обнови страницу';
 				return false;
 			}
 			if (r.s === 429 && r.j && r.j.error === 'slow' && !net.slow) {
@@ -4526,6 +4555,7 @@
 			else
 				fetchTo(b, '/v1/player?id=' + n.id, function (j) { profile(b, j); }, { fail: function (r) { return r.s === 404 ? (b.appendChild(empty('Профиль скрыт.')), true) : false; } });
 			syncLine(b);
+			tokBox(b);
 		}
 		var link = E('button', 'kadr-stats-link', [ 'Вход для администрации' ], { type: 'button' });
 		link.addEventListener('click', function (ev) {
@@ -4534,6 +4564,35 @@
 			renderStats();
 		});
 		b.appendChild(link);
+	}
+
+	function tokBox(b) {
+		var n = raid.net, err = E('p', 'kadr-stats-err', [], { role: 'alert' });
+		var go = danger('Сменить пропуск', function (bt) {
+			if (net.busy) {
+				err.textContent = 'Идёт синхронизация, нажми ещё раз через пару секунд.';
+				return;
+			}
+			net.busy = true;
+			bt.disabled = true;
+			api('POST', '/v1/rotate', {}, n.id + '.' + n.tok).then(function (r) {
+				net.busy = false;
+				bt.disabled = false;
+				if (r.s === 200 && raid.net && raid.net.id === r.j.id) {
+					raid.net.tok = r.j.tok;
+					raid.net.tt = Math.max(+r.j.tt || 0, (raid.net.tt || 0) + 1);
+					net.stale = '';
+					net.err = '';
+					save(true);
+					stv.flash = 'Пропуск сменён. Старый больше нигде не работает.';
+					renderStats(true);
+					flushSoon(1500);
+					return;
+				}
+				err.textContent = errText(r);
+			});
+		});
+		b.appendChild(E('div', 'kadr-stats-box kadr-stats-tok', [ E('strong', null, [ 'Пропуск' ]), E('div', null, [ 'По пропуску сервер узнаёт, что это ты. Логина и пароля нет, пропуск лежит в этом браузере и на роутере. Если думаешь, что его утащили, смени: старый перестанет работать везде. Устройства этого роутера подхватят новый — на них просто обнови страницу.' ]), go, err ]));
 	}
 
 	function appealBox(b) {
@@ -5033,10 +5092,20 @@
 	}
 
 	g.addEventListener('kadr-raid-sync', function () {
-		var f = raid.fight;
+		var f = raid.fight, mn = raid.net;
 		raid = load();
 		if (F)
 			raid.fight = f;
+		if (mn && mn.id && raid.net && raid.net.id === mn.id && (mn.tt || 0) > (raid.net.tt || 0)) {
+			raid.net.tok = mn.tok;
+			raid.net.tt = mn.tt;
+			save(true);
+		}
+		if (net.stale && raid.net && raid.net.tok !== net.stale) {
+			net.stale = '';
+			net.err = '';
+			flushSoon(1000);
+		}
 		refresh();
 	});
 
