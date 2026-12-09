@@ -33,7 +33,7 @@ const login = () => { const d = document.createElement('div'); d.id = 'elUserLin
   await pop.goto(`chrome-extension://${id}/popup.html`); await sleep(500);
   check('попап: плашка с версией', await pop.evaluate(() => !document.getElementById('upd').hidden && document.getElementById('updTitle').textContent), 'Вышла версия 9.9.9');
   check('попап: ссылка ведёт в тему 924', await pop.evaluate(() => document.getElementById('updBtn').href), 'https://forum.ls-project.com/index.php?/topic/924-x/');
-  check('попап: версия внизу', await pop.evaluate(() => document.getElementById('ver').textContent), 'disappear ' + VER);
+  check('попап: версия внизу', await pop.evaluate(() => document.getElementById('ver').textContent), 'diseup ' + VER);
   await pop.close();
   const entry = page.locator('[data-kadr-entry] a');
   await entry.tap(); await sleep(1500);
@@ -46,11 +46,11 @@ const login = () => { const d = document.createElement('div'); d.id = 'elUserLin
   }
   await page.evaluate(login); await sleep(4000);
   check('на странице темы 924 версия читается со страницы, без запроса', hits, 1);
-  serve = '9.9.10'; zip = 'disappear-lsforum-v';
+  serve = '9.9.10'; zip = 'diseup-lsforum-v';
   await ctl.evaluate(() => new Promise((r) => chrome.storage.local.set({ updAt: 0 }, r)));
   await page.goto(B + '/', { waitUntil: 'load' }); await page.evaluate(login); await sleep(4500);
   check('прошли сутки: запрос повторился', hits, 2);
-  check('архив с новым именем disappear-lsforum-v… тоже читается', await get('updLatest'), '9.9.10');
+  check('архив с новым именем diseup-lsforum-v… тоже читается', await get('updLatest'), '9.9.10');
   serve = VER;
   await ctl.evaluate(() => new Promise((r) => chrome.storage.local.set({ updAt: 0 }, r)));
   await page.goto(B + '/', { waitUntil: 'load' }); await page.evaluate(login); await sleep(4500);

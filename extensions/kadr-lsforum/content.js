@@ -697,11 +697,11 @@
     var wrap = document.createElement('div'); wrap.className = 'wrap';
     var scrim = document.createElement('div'); scrim.className = 'scrim';
     var panel = document.createElement('div'); panel.className = 'panel';
-    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'disappear — тема оформления');
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'diseup — тема оформления');
     var grab = document.createElement('div'); grab.className = 'grab';
     grab.appendChild(document.createElement('i'));
     var frame = document.createElement('iframe');
-    frame.title = 'disappear — тема оформления';
+    frame.title = 'diseup — тема оформления';
     frame.addEventListener('load', function () { frame.classList.add('ready'); try { frame.focus(); } catch (e) {} });
     frame.src = url;
     panel.append(grab, frame);

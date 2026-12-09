@@ -1,6 +1,6 @@
-version=1.8.2-r1
-apk=luci-theme-kadr-full-1.8.2-r1.apk
-apk_sha256=87a3045f59ba7252cb16feb7e6f836a484e3f9f93e7b3b4e91a63d99997c05b3
-ipk=luci-theme-kadr-full_1.8.2-r1_all.ipk
-ipk_sha256=5aad58e4b589f0ba19410444aaf1209c073d0f4beab861f6c191c805a14c926d
-note=Если после победы выпал бафф Артёма, а Колядки и щит у тебя уже есть, Артём даёт вместо него головы: 2 плюс 1 за каждые 3 уровня боссов
+version=1.8.3-r1
+apk=luci-theme-kadr-full-1.8.3-r1.apk
+apk_sha256=9150c807591633f139f162bff387a5d28fa74fb6c162f1a11057ee17471ecd51
+ipk=luci-theme-kadr-full_1.8.3-r1_all.ipk
+ipk_sha256=17244162506bd39daf6c40209e55771183188477577f7a09d1b5d9b722fdce67
+note=Босс больше не начинает бой с первого клика

@@ -758,6 +758,7 @@
 			tower: [ 'Минус турелька. Завернула.', 'Башня в коконе, сука!', 'Хрусть. Ещё одна.' ]
 		},
 		fox: {
+			ask: [ '{boss} у ролтона, сука. Мочим сейчас или потом?', 'Тревога: у ворот {boss}. Драться будем?', 'У ролтона {boss}. Сейчас или позже?', '{boss} ждёт у ролтона. В бой?' ],
 			alert: [ 'Тревога, блядь! К ролтону ползёт {boss}!', 'Все по местам, нахуй! Идёт {boss}!', '{boss} на подходе. Турели к бою, сука!', 'Ролтон в жопе: идёт {boss}!' ],
 			win: [ '{boss} лёг нахуй!', '{boss} повержен. Красавчик!', 'Минус {boss}, ёпта!', 'Готово, {boss} всё. Пиздато!' ],
 			lose: [ 'Ролтон сломан. Пиздец.', 'Ролтона больше нет, блядь.', 'Не удержали ролтон. Позорище.' ]
@@ -1047,6 +1048,53 @@
 
 	function canFight() {
 		return built() && !F && raid.next <= now() && !(raid.fight && raid.fight.id !== fid && now() - raid.fight.at < 6e5) && D.visibilityState === 'visible';
+	}
+
+	var asking = false, askType = null, LKEY = 'kadr-luci-raid-later', LATER = 15 * 60 * 1000;
+
+	function laterUntil() {
+		try {
+			return +g.localStorage.getItem(LKEY) || 0;
+		}
+		catch (e) {
+			return 0;
+		}
+	}
+
+	function later(on) {
+		try {
+			if (on)
+				g.localStorage.setItem(LKEY, String(now() + LATER));
+			else
+				g.localStorage.removeItem(LKEY);
+		}
+		catch (e) {}
+	}
+
+	function go(type) {
+		if (!canFight())
+			return false;
+		later(false);
+		begin(type || askType || undefined);
+		askType = null;
+		return true;
+	}
+
+	function ask(force) {
+		if (asking || dlg || !canFight() || (!force && laterUntil() > now()))
+			return;
+		asking = true;
+		askType = askType || pick();
+		say('fox', [ { t: quip('fox', 'ask', { boss: BOSS[askType] }), choices: [
+			{ label: 'В бой', value: 'go', primary: true },
+			{ label: 'Позже', sub: 'Напомню через 15 минут', value: 'later' }
+		] } ], { top: true, cancel: true, esc: true }).then(function (v) {
+			asking = false;
+			if (v === 'go' && go())
+				return;
+			later(true);
+			refresh();
+		});
 	}
 
 	function begin(type, saved) {
@@ -2779,11 +2827,8 @@
 					return true;
 				}
 			}
-		if (!F) {
-			if (canFight())
-				begin();
+		if (!F)
 			return false;
-		}
 		if (F.pause || !G)
 			return false;
 		if (ev.isTrusted)
@@ -2936,7 +2981,7 @@
 		'Кнопка на турелях выключает их. Выключенная турель не злит босса, но и не стреляет.',
 		'Лапша Ролтон вместо снарядов урона не прибавляет. Зато красиво.',
 		'Проиграешь — заберут часть голов. Не копи их без дела, вкладывай в урон.',
-		'Босс приходит раз в двенадцать часов. Бой начнётся с первого клика по странице.',
+		'Босс приходит раз в двенадцать часов. Лис спросит, драться ли сейчас: бой начнётся только по кнопке «В бой».',
 		'Чёрный рынок Артёма — самое дорогое в штабе. Колядки и щит сильные, но потом босс звереет: neverloose, урон ×2.',
 		'Без турелей тапы бьют вполсилы. Береги башни и не выключай их зря.',
 		'Паучиха пуляет паутиной в турели. Турель в паутине не стреляет и гниёт — тапни по паутине пять–семь раз, и она слетит.'
@@ -3132,7 +3177,7 @@
 			return;
 		var b = shop.body, fighting = !!F, lvl = BAL.lvl();
 		b.textContent = '';
-		var state = !built() ? 'Боссы придут, когда достроятся турели' : fighting ? 'Идёт бой с боссом ' + BOSS[F.type] : raid.next <= now() ? 'Босс рядом: бой начнётся с первого клика по странице' : 'Следующий босс через ' + left(raid.next - now());
+		var state = !built() ? 'Боссы придут, когда достроятся турели' : fighting ? 'Идёт бой с боссом ' + BOSS[F.type] : raid.next <= now() ? 'Босс у ролтона ждёт: бой начнётся, когда нажмёшь «В бой»' : 'Следующий босс через ' + left(raid.next - now());
 		b.appendChild(E('div', 'kadr-shop-wallet', [ E('span', 'kadr-shop-coin'), E('strong', null, [ String(raid.heads) ]), E('small', null, [ plural(raid.heads, 'голова', 'головы', 'голов') + ' боссов' ]), E('span', 'kadr-shop-state', [ state ]) ]));
 		var hpBox = E('span', 'kadr-shop-hp');
 		[ [ 't0', 'Турель Л' ], [ 't1', 'Турель П' ], [ 'r', 'Ролтон' ] ].forEach(function (p) {
@@ -3140,6 +3185,8 @@
 			hpBox.appendChild(E('span', 'kadr-shop-hpi', [ E('em', null, [ p[1] ]), E('span', 'kadr-shop-hpb', [ E('i', v > 60 ? 'ok' : v > 30 ? 'mid' : 'low', [], { style: 'width:' + v + '%' }) ]), E('b', null, [ v + '%' ]) ]));
 		});
 		var rc = BAL.repairCost();
+		if (!fighting && built() && raid.next <= now())
+			b.appendChild(E('div', 'kadr-opts kadr-shop-boss', [ row('Босс у ролтона', 'Ждёт, пока не нажмёшь. Можно и позже', 'В бой', function () { closeShop(); go(); }, !canFight()) ]));
 		b.appendChild(E('span', 'kadr-tiles-group kadr-opts-title', [ 'Оборона' ]));
 		b.appendChild(E('div', 'kadr-opts', [
 			row('Ремонт', fighting ? 'Во время боя чинить нельзя' : rc ? 'Всё до целого за ' + money(rc) : 'Всё целое', rc ? 'Починить · ' + rc : 'Целое', function () {
@@ -3291,6 +3338,7 @@
 			regen();
 			save(false);
 			rpc([ 'heal' ]);
+			g.setTimeout(function () { if (!F && active()) ask(); }, 1500);
 		}
 	}
 
@@ -3306,6 +3354,8 @@
 		if (!F && built()) {
 			resume();
 			refresh();
+			if (active())
+				ask();
 		}
 	}, 5000);
 
@@ -3341,6 +3391,8 @@
 			},
 			geo: function () { return lastG ? { k: lastG.k, low: lastG.low, router: lastG.router, sites: lastG.sites.map(function (S) { return { i: S.i, x: S.x, y: S.y, sw: S.sw || null }; }) } : null; },
 			dlg: function () { return dlg && dlg.steps ? { i: dlg.i, n: dlg.steps.length, hero: dlg.hero, text: dlg.full, typing: dlg.shown < dlg.full.length, choices: !!(dlg.steps[dlg.i] || {}).choices, queue: dlgQueue.length } : dlg ? { pending: true, queue: dlgQueue.length } : null; },
+			ask: function (force) { ask(!!force); },
+			later: function () { return laterUntil(); },
 			set: function (o) {
 				Object.keys(o).forEach(function (k) { raid[k] = o[k]; });
 				save(true);

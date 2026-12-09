@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>disappear — LS Project Forum Themes</title>
+<title>diseup — LS Project Forum Themes</title>
 <link rel="stylesheet" href="popup.css">
 <script src="env.js"></script>
 </head>
 <body>
   <header class="top">
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" class="logo-bg"/><circle cx="32" cy="32" r="23.4" class="logo-ring"/><path d="M32.00 25.00L32.00 21.00M35.50 25.94L37.50 22.47M38.06 28.50L41.53 26.50M39.00 32.00L43.00 32.00M38.06 35.50L41.53 37.50M35.50 38.06L37.50 41.53M32.00 39.00L32.00 43.00M28.50 38.06L26.50 41.53M25.94 35.50L22.47 37.50M25.00 32.00L21.00 32.00M25.94 28.50L22.47 26.50M28.50 25.94L26.50 22.47" class="logo-ray logo-ray1"/><path d="M32.00 18.20L32.00 13.20M38.90 20.05L41.40 15.72M43.95 25.10L48.28 22.60M45.80 32.00L50.80 32.00M43.95 38.90L48.28 41.40M38.90 43.95L41.40 48.28M32.00 45.80L32.00 50.80M25.10 43.95L22.60 48.28M20.05 38.90L15.72 41.40M18.20 32.00L13.20 32.00M20.05 25.10L15.72 22.60M25.10 20.05L22.60 15.72" class="logo-ray logo-ray2"/></svg>
-    <h1 class="brand">disappear <span class="chip">LS Forum</span></h1>
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" class="logo-bg"/><path class="logo-d" fill-rule="evenodd" d="M16.5 14H29.5A18 18 0 0 1 29.5 50H16.5ZM24.5 22H29.5A10 10 0 0 1 29.5 42H24.5Z"/></svg>
+    <h1 class="brand">diseup <span class="chip">LS Forum</span></h1>
     <a class="ibtn" id="openSite" href="https://forum.ls-project.com/" target="_blank" rel="noopener" title="Открыть форум" aria-label="Открыть форум"></a>
     <button class="ibtn" id="closeSheet" type="button" title="Закрыть" aria-label="Закрыть"></button>
   </header>
@@ -50,6 +50,40 @@
           <button type="button" role="radio" data-fx="material">Material</button>
         </div>
       </div>
+      <section class="grp" id="snowGrp">
+        <button class="grp-h" id="snowBtn" type="button" aria-expanded="false" aria-controls="snowBody">
+          <span class="grp-t"><span class="grp-n">Снег</span><span class="grp-s" id="snowSub">Снег · сугробы</span></span>
+          <span class="chev"></span>
+        </button>
+        <div class="grp-b" id="snowBody">
+          <div class="grp-in">
+            <div class="grp-pad">
+              <div class="sub wide stack">
+                <span id="snowLabel">Снегопад</span>
+                <div class="seg" id="snowSeg" role="radiogroup" aria-labelledby="snowLabel">
+                  <button type="button" role="radio" data-snow="off">Выкл</button>
+                  <button type="button" role="radio" data-snow="soft">Мягкий</button>
+                  <button type="button" role="radio" data-snow="fall">Снег</button>
+                  <button type="button" role="radio" data-snow="storm">Метель</button>
+                </div>
+              </div>
+              <div class="sub wide" title="Размер хлопьев">
+                <span id="snowSizeLabel">Хлопья</span>
+                <div class="seg" id="snowSizeSeg" role="radiogroup" aria-labelledby="snowSizeLabel">
+                  <button type="button" role="radio" data-snowsize="s">Мелкие</button>
+                  <button type="button" role="radio" data-snowsize="m">Средние</button>
+                  <button type="button" role="radio" data-snowsize="l">Крупные</button>
+                </div>
+              </div>
+              <div class="sub" title="Снег на кнопках, виджетах и разделах">
+                <span id="capsLabel">Сугробы на кнопках</span>
+                <button class="switch" id="capsSwitch" type="button" role="switch" aria-checked="true" aria-labelledby="capsLabel"><i></i></button>
+              </div>
+              <p class="grp-note">Наведи на кнопку или нажми — снег с неё осыплется и нарастёт заново. Хлопья расступаются перед курсором.</p>
+            </div>
+          </div>
+        </div>
+      </section>
       <section class="grp" id="qrGrp">
         <button class="grp-h" id="qrBtn" type="button" aria-expanded="false" aria-controls="qrBody">
           <span class="grp-t"><span class="grp-n">Быстрая реакция</span><span class="grp-s" id="qrSub">Выкл</span></span>

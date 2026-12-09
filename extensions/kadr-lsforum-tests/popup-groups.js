@@ -30,9 +30,9 @@ async function run(kind) {
 
   await set({ theme: 'rose', skin: true });
   await open();
-  check(k + 'название слева внизу', await page.evaluate(() => document.getElementById('ver').textContent), 'disappear ' + VER);
-  check(k + 'название в шапке', await page.evaluate(() => document.querySelector('.brand').firstChild.textContent.trim()), 'disappear');
-  check(k + 'логотип: кольцо и чёрточки', await page.evaluate(() => [!!document.querySelector('.logo .logo-ring'), document.querySelectorAll('.logo .logo-ray').length]), [true, 2]);
+  check(k + 'название слева внизу', await page.evaluate(() => document.getElementById('ver').textContent), 'diseup ' + VER);
+  check(k + 'название в шапке', await page.evaluate(() => document.querySelector('.brand').firstChild.textContent.trim()), 'diseup');
+  check(k + 'логотип: белая D на чёрном', await page.evaluate(() => [getComputedStyle(document.querySelector('.logo .logo-bg')).fill, getComputedStyle(document.querySelector('.logo .logo-d')).fill]), ['rgb(0, 0, 0)', 'rgb(255, 255, 255)']);
   check(k + 'обе группы свёрнуты, содержимое недоступно', await page.evaluate(STATE), { qr: { open: false, expanded: 'false', inert: true, h: 0 }, tweaks: { open: false, expanded: 'false', inert: true, h: 0 } });
   check(k + 'в «Мелких настройках» ровно 4 настройки', await page.evaluate(() => document.querySelectorAll('#tweaksBody .sub').length), 4);
   check(k + 'а снаружи их больше нет', await page.evaluate(() => ['ckeSwitch', 'shadowSwitch', 'fsSeg', 'icSeg'].map((i) => !!document.getElementById(i).closest('#tweaksBody'))), [true, true, true, true]);
