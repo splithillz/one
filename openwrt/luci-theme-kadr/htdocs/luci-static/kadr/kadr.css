@@ -2951,13 +2951,21 @@ body:has(#modal_overlay > .modal.login) #modal_overlay {
 	}
 
 	#indicators {
+		min-width: 0;
+		flex: 0 1 auto;
 		margin-left: 0;
+		overflow: hidden;
 	}
 
 	#indicators > * {
+		min-width: 0;
 		max-width: 30vw;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	#indicators > *::before {
+		flex: none;
 	}
 
 	.kadr-scrim {
@@ -3250,6 +3258,25 @@ body:has(#modal_overlay > .modal.login) #modal_overlay {
 	#modal_overlay > .modal.login {
 		width: calc(100% - 24px);
 		margin: 12px auto;
+	}
+}
+
+@media screen and (max-width: 480px) {
+	header .kadr-bar {
+		gap: 2px;
+	}
+
+	header .kadr-bar > .kadr-ibtn {
+		width: 38px;
+		flex-basis: 38px;
+	}
+
+	#indicators > [data-style="active"]:not([data-indicator="uci-changes"]) {
+		justify-content: center;
+		width: 32px;
+		padding: 0;
+		gap: 0;
+		font-size: 0;
 	}
 }
 

@@ -1340,6 +1340,8 @@
 		kills++;
 		if (kind === 'squash')
 			squashed++;
+		if (g.KadrRaid && g.KadrRaid.kill)
+			g.KadrRaid.kill(kind === 'squash');
 		o.dead = .001;
 		o.death = kind;
 		o.leaving = true;
@@ -1968,7 +1970,7 @@
 		var first = !booted, memeWas = state.bugVerse;
 		booted = true;
 		state = { bugs: !!s.bugs, bugWalk: !!s.bugWalk, bugLook: s.bugLook || 'color', bugVerse: !!s.bugVerse, bugMode: s.bugMode || '', bugCount: s.bugCount || 'normal', bugSound: s.bugSound !== false, bugNet: s.bugNet === true };
-		if (state.bugVerse && state.bugMode === 'hard')
+		if (state.bugVerse)
 			loadRaid();
 		if (g.KadrRaid)
 			g.KadrRaid.sync(state);
