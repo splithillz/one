@@ -3794,8 +3794,8 @@
 					flushSoon(2500);
 				return acc.length > 0;
 			}
-			if (r.s === 401 && raid.net && raid.net.id === n.id) {
-				if (r.j.error === 'gone') {
+			if ((r.s === 401 || (r.s === 403 && r.j.error === 'auth')) && raid.net && raid.net.id === n.id) {
+				if (r.s === 401 && r.j.error !== 'auth') {
 					forget();
 					return false;
 				}
@@ -4552,8 +4552,11 @@
 				b.appendChild(box('Ты в бане. Причина: ' + n.ban.replace(/[.!?]+$/, '') + '. Боссы и штаб закрыты, в общем рейтинге тебя не видно.', null, null, 'bad'));
 				appealBox(b);
 			}
-			else
-				fetchTo(b, '/v1/player?id=' + n.id, function (j) { profile(b, j); }, { fail: function (r) { return r.s === 404 ? (b.appendChild(empty('Профиль скрыт.')), true) : false; } });
+			else {
+				var pf = E('div', 'kadr-stats-me');
+				b.appendChild(pf);
+				fetchTo(pf, '/v1/player?id=' + n.id, function (j) { profile(pf, j); }, { fail: function (r) { return r.s === 404 ? (pf.appendChild(empty('Профиль скрыт.')), true) : false; } });
+			}
 			syncLine(b);
 			tokBox(b);
 		}
@@ -4587,6 +4590,11 @@
 					stv.flash = 'Пропуск сменён. Старый больше нигде не работает.';
 					renderStats(true);
 					flushSoon(1500);
+					return;
+				}
+				if (r.j && (r.j.error === 'auth' || r.j.error === 'race')) {
+					freshTok();
+					err.textContent = 'Пропуск уже сменили на другом устройстве. Обнови страницу, тут подтянется новый.';
 					return;
 				}
 				err.textContent = errText(r);

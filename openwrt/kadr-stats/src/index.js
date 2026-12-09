@@ -197,7 +197,7 @@ async function me(req, env) {
 	if (!p)
 		throw new Fail(401, 'gone', 'Такого игрока больше нет');
 	if (!same(p.tok, await sha(m[2])))
-		throw new Fail(401, 'auth', 'Пропуск не подходит');
+		throw new Fail(403, 'auth', 'Пропуск не подходит');
 	return p;
 }
 
