@@ -39,7 +39,8 @@ CREATE TABLE IF NOT EXISTS players (
 	badge TEXT,
 	note TEXT,
 	sus INTEGER NOT NULL DEFAULT 0,
-	ack INTEGER NOT NULL DEFAULT 0
+	ack INTEGER NOT NULL DEFAULT 0,
+	staff TEXT
 );
 
 CREATE INDEX IF NOT EXISTS players_seen ON players (seen DESC);
@@ -109,3 +110,18 @@ CREATE TABLE IF NOT EXISTS kv (
 	k TEXT PRIMARY KEY,
 	v TEXT
 );
+
+CREATE TABLE IF NOT EXISTS appeals (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	player TEXT NOT NULL,
+	t INTEGER NOT NULL,
+	ban_at INTEGER,
+	text TEXT NOT NULL,
+	st TEXT NOT NULL DEFAULT 'open',
+	reply TEXT,
+	by TEXT,
+	done INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS appeals_st ON appeals (st, id DESC);
+CREATE INDEX IF NOT EXISTS appeals_player ON appeals (player, id DESC);
