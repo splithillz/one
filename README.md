@@ -18,7 +18,7 @@
 | **[Кадр для kinohub](extensions/kadr-kinohub/)**<br>Расширение: темы, новый дизайн, закладки и тайминги для on.kinohub.vip | **[⬇ Скачать](https://github.com/splithillz/one/raw/main/releases/kadr-themes-kinohub-v1.3.1.zip)**<br><sub>zip · 1.3.1 · 153 КБ</sub> |
 | **[diseup для форума LS Project](extensions/kadr-lsforum/)**<br>Расширение: новый облик forum.ls-project.com, темы, Monet, стили, быстрая реакция, снег | **[⬇ Скачать](https://github.com/splithillz/one/raw/main/releases/diseup-lsforum-v1.7.4.zip)**<br><sub>zip · 1.7.4 · 231 КБ · Chrome и Firefox</sub> |
 | **[Кадр для LuCI](openwrt/luci-theme-kadr/)**<br>Тема для роутера на OpenWrt и для podkop. Ставится [одной командой](#кадр-для-luci) | **[⬇ apk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-1.7.5-r1.apk)** <sub>для 25.12</sub><br>**[⬇ ipk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr_1.7.5-r1_all.ipk)** <sub>для 24.10</sub> |
-| **[Кадр для LuCI, полная версия](openwrt/luci-theme-kadr/)**<br>То же оформление плюс жуки, метавселенная, рейд-боссы и общие для всех устройств настройки на роутере | **[⬇ apk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full-1.8.3-r1.apk)** <sub>для 25.12</sub><br>**[⬇ ipk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full_1.8.3-r1_all.ipk)** <sub>для 24.10</sub> |
+| **[Кадр для LuCI, полная версия](openwrt/luci-theme-kadr/)**<br>То же оформление плюс жуки, метавселенная, рейд-боссы, общая статистика игроков и общие для всех устройств настройки на роутере | **[⬇ apk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full-1.8.5-r1.apk)** <sub>для 25.12</sub><br>**[⬇ ipk](https://github.com/splithillz/one/raw/main/releases/luci-theme-kadr-full_1.8.5-r1_all.ipk)** <sub>для 24.10</sub> |
 
 Все файлы сразу — в папке [`releases`](releases/). Исправление опечаток для RP-чата — RP Speller и LS Autocorrect — переехало в репозиторий [**two**](https://github.com/splithillz/two).
 
@@ -95,7 +95,7 @@
 - Две версии: обычная — только оформление, полная — ещё жуки, метавселенная и настройки, общие для всех устройств.
 - 10 палитр, свой цвет и Monet White, Dark и Black. Выбираются кнопкой в шапке.
 - Стиль «Обычный», «Стекло» или Material, разделители «Скрыть», «Линия» или «Сегменты», тени по желанию.
-- В полной версии по экрану бегают жуки, а по кнопкам ходят жуки, нарисованные сбоку: цветные, пиксельные или силуэты цвета темы. Их можно давить тапом. Есть «Метавселенная жуков» с лицами с фотографий: суточная стройка турелей, которые потом стреляют по всем жукам.
+- В полной версии по экрану бегают жуки, а по кнопкам ходят жуки, нарисованные сбоку: цветные, пиксельные или силуэты цвета темы. Их можно давить тапом. Есть «Метавселенная жуков» с лицами с фотографий: суточная стройка турелей, которые потом стреляют по всем жукам. На «Хардкоре» — рейд-боссы и штаб с прокачкой. Общая статистика с рейтингом, лентой «кто что сделал» и админкой работает на любой сложности.
 - podkop: секции, настройки, диагностика и дашборд в стиле темы.
 - Новые версии ставятся из самой LuCI: роутер проверяет обновления, а в панели оформления есть кнопка «Обновить».
 - На телефоне меню и настройки открываются шторкой снизу.

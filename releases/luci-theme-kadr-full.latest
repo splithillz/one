@@ -1,6 +1,6 @@
-version=1.8.3-r1
-apk=luci-theme-kadr-full-1.8.3-r1.apk
-apk_sha256=9150c807591633f139f162bff387a5d28fa74fb6c162f1a11057ee17471ecd51
-ipk=luci-theme-kadr-full_1.8.3-r1_all.ipk
-ipk_sha256=17244162506bd39daf6c40209e55771183188477577f7a09d1b5d9b722fdce67
-note=Босс больше не начинает бой с первого клика
+version=1.8.5-r1
+apk=luci-theme-kadr-full-1.8.5-r1.apk
+apk_sha256=ed434dbf07a001fc447e28eaee200091fa2cc313db7c637bd507c0de016f28bf
+ipk=luci-theme-kadr-full_1.8.5-r1_all.ipk
+ipk_sha256=6f410567ebbb6e062ce485009b2937376caa3b3fb1c51d73cce9f1ec8f8c8ff3
+note=Новое меню «Статистика» — кнопка с кубком в шапке · Илькин спрашивает ник перед метавселенной · Админка для администрации · Автомат 777 крутится без лимита, Колядки стоят 40 голов вместо 120 · Шапка на узком телефоне больше не вылезает за экран
