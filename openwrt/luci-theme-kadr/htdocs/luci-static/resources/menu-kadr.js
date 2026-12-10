@@ -570,6 +570,23 @@ return baseclass.extend({
 		}
 	},
 
+	newerTok(dst, src) {
+		const d = dst && dst.net, s = src && src.net;
+		if (!d || !s || !d.id || d.id !== s.id || typeof s.tok !== 'string' || s.tok === d.tok || !((+s.tt || 0) > (+d.tt || 0)))
+			return false;
+		d.tok = s.tok;
+		d.tt = +s.tt;
+		return true;
+	},
+
+	putRaid(r) {
+		try {
+			window.localStorage.setItem(RAID_KEY, JSON.stringify(r));
+		}
+		catch (e) {}
+		window.dispatchEvent(new Event('kadr-raid-sync'));
+	},
+
 	raidChanged() {
 		if (!FULL || !L.env.sessionid)
 			return;
@@ -631,17 +648,19 @@ return baseclass.extend({
 			let raid = this.raidLocal(), qrev = info.rrev;
 
 			if (rr && !info.rdirty) {
-				if (rrevRemote !== info.rrev) {
-					try {
-						window.localStorage.setItem(RAID_KEY, JSON.stringify(rr));
-					}
-					catch (e) {}
-					raid = rr;
-					window.dispatchEvent(new Event('kadr-raid-sync'));
-				}
 				qrev = rrevRemote;
+				if (rrevRemote !== info.rrev) {
+					if (this.newerTok(rr, raid)) {
+						qrev = Math.max(info.rrev, rrevRemote) + 1;
+						write = true;
+					}
+					this.putRaid(rr);
+					raid = rr;
+				}
 			}
 			else if (raid && (info.rdirty || !rr)) {
+				if (this.newerTok(raid, rr))
+					this.putRaid(raid);
 				qrev = Math.max(info.rrev, rrevRemote) + 1;
 				write = true;
 			}

@@ -1,6 +1,6 @@
-version=1.8.5-r1
-apk=luci-theme-kadr-full-1.8.5-r1.apk
-apk_sha256=ed434dbf07a001fc447e28eaee200091fa2cc313db7c637bd507c0de016f28bf
-ipk=luci-theme-kadr-full_1.8.5-r1_all.ipk
-ipk_sha256=6f410567ebbb6e062ce485009b2937376caa3b3fb1c51d73cce9f1ec8f8c8ff3
-note=Новое меню «Статистика» — кнопка с кубком в шапке · Илькин спрашивает ник перед метавселенной · Админка для администрации · Автомат 777 крутится без лимита, Колядки стоят 40 голов вместо 120 · Шапка на узком телефоне больше не вылезает за экран
+version=1.8.6-r2
+apk=luci-theme-kadr-full-1.8.6-r2.apk
+apk_sha256=c1a31f6f85bb3521c575ea2f15eb17393f1ab884852a8149a68b9464d50a1d70
+ipk=luci-theme-kadr-full_1.8.6-r2_all.ipk
+ipk_sha256=033b867b053452cdd97c85eca44bfd908f698b03600e96484f6138943686f363
+note=Во вкладке «Я» появилась кнопка «Сменить пропуск» · Во «Я» карточка игрока всегда сверху

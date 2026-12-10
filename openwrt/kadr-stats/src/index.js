@@ -7,7 +7,7 @@ const RESERVED = [ 'admin', 'админ', 'administrator', 'администра
 const CORS = {
 	'Access-Control-Allow-Origin': '*',
 	'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-	'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+	'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Kadr-Me',
 	'Access-Control-Max-Age': '86400'
 };
 const HEADS = 'CASE WHEN base IS NULL THEN heads ELSE MIN(heads, MAX(0, base + calc)) END';
@@ -30,6 +30,7 @@ const SORT = {
 };
 const RESET = 'wins = 0, losses = 0, earned = 0, spent = 0, lost = 0, best = 0, k_anus = 0, k_kumys = 0, k_rkn = 0, k_spider = 0, bugs = 0, shot = 0, spins = 0, jacks = 0, triples = 0, slot = 0, buys = 0, base = NULL, calc = 0, sus = 0, fight_at = 0';
 const OWNER = [ 'delete', 'gift', 'reg', 'season', 'modadd', 'moddel' ];
+const APPEAL_GAP = 864e5;
 const NICK_RULE = 'Ник от 2 до 16 символов: буквы, цифры, пробел, точка, дефис или подчёркивание. Начинается и кончается буквой или цифрой';
 
 const hits = new Map();
@@ -193,9 +194,21 @@ async function me(req, env) {
 	if (!m)
 		throw new Fail(401, 'auth', 'Нет пропуска');
 	const p = await env.DB.prepare('SELECT * FROM players WHERE id = ?').bind(m[1]).first();
-	if (!p || !same(p.tok, await sha(m[2])))
-		throw new Fail(401, 'auth', 'Пропуск не подходит');
+	if (!p)
+		throw new Fail(401, 'gone', 'Такого игрока больше нет');
+	if (!same(p.tok, await sha(m[2])))
+		throw new Fail(403, 'auth', 'Пропуск не подходит');
 	return p;
+}
+
+async function rotate(req, env) {
+	const p = await me(req, env);
+	throttle('r:' + p.id, 10000);
+	const tok = rid(32), t = Date.now();
+	const r = await env.DB.prepare('UPDATE players SET tok = ? WHERE id = ? AND tok = ?').bind(await sha(tok), p.id, p.tok).run();
+	if (!r.meta || !r.meta.changes)
+		throw new Fail(409, 'race', 'Пропуск только что сменили, обнови страницу');
+	return json({ id: p.id, tok: tok, tt: t });
 }
 
 function judge(item, D, t, gap) {
@@ -242,7 +255,7 @@ function judge(item, D, t, gap) {
 		const n = int(d.n, 0, 1e5);
 		if (!n)
 			return null;
-		const w = int(d.w, 0, n * 20), j = int(d.j, 0, n), t3 = int(d.t3, 0, n - j), st = int(d.st, 0, n * 10);
+		const st = int(d.st, 0, n * 50), w = int(d.w, 0, st * 10), j = int(d.j, 0, n), t3 = int(d.t3, 0, n - j);
 		D.spins += n;
 		D.jacks += j;
 		D.triples += t3;
@@ -254,7 +267,7 @@ function judge(item, D, t, gap) {
 		const j = d.j === 'jack' || d.j === 'triple' ? d.j : null;
 		if (!j)
 			return null;
-		return [ { j: j, w: int(d.w, 0, j === 'jack' ? 20 : 8) }, 1 ];
+		return [ { j: j, w: int(d.w, 0, j === 'jack' ? 500 : 200) }, 1 ];
 	}
 	case 'bugs': {
 		const sq = int(d.sq, 0, 2e4), sh = int(d.sh, 0, 2e4);
@@ -334,7 +347,7 @@ async function sync(req, env) {
 		ok: 1,
 		t: t,
 		me: { id: p.id, nick: p.nick, badge: p.badge || null },
-		ban: p.banned ? { r: p.ban_reason || '', t: p.ban_at || 0 } : null,
+		ban: p.banned ? { r: p.ban_reason || '', t: p.ban_at || 0, ap: apOut(await lastAppeal(env, p)) } : null,
 		cmds: cmds,
 		news: await news(env, t),
 		acc: acc
@@ -392,22 +405,70 @@ async function admin(req, env) {
 	if (m) {
 		const kh = await sha(m[1]);
 		if (env.ADMIN_KEY && env.ADMIN_KEY.length >= 16 && same(kh, await sha(env.ADMIN_KEY)))
-			return { role: 'owner', name: 'Владелец', who: 'owner' };
+			return { role: 'owner', name: 'Владелец', who: 'owner', tag: 'owner' };
 		const md = await env.DB.prepare('SELECT id, name FROM mods WHERE kh = ? AND revoked = 0').bind(kh).first();
 		if (md) {
 			await env.DB.prepare('UPDATE mods SET used = ? WHERE id = ?').bind(Date.now(), md.id).run();
-			return { role: 'mod', name: md.name, who: 'mod:' + md.name, id: md.id };
+			return { role: 'mod', name: md.name, who: 'mod:' + md.name, id: md.id, tag: 'mod:' + md.id };
 		}
 	}
 	await bump(env, 'adm:' + ip, 3600);
 	throw new Fail(401, 'admin', 'Ключ не подходит');
 }
 
-async function target(env, id) {
-	const p = await env.DB.prepare('SELECT id, nick, nkey, banned FROM players WHERE id = ?').bind(String(id || '')).first();
+async function bindStaff(req, env, a) {
+	const m = /^([a-z0-9]{12})\.([a-z0-9]{32})$/.exec(req.headers.get('X-Kadr-Me') || '');
+	if (!m)
+		return null;
+	const p = await env.DB.prepare('SELECT id, tok, staff FROM players WHERE id = ?').bind(m[1]).first();
+	if (!p || !same(p.tok, await sha(m[2])))
+		return null;
+	if (p.staff !== a.tag && (!p.staff || a.tag === 'owner'))
+		await env.DB.prepare('UPDATE players SET staff = ? WHERE id = ?').bind(a.tag, p.id).run();
+	return p.id;
+}
+
+function guard(a, p, k) {
+	if (a.role === 'owner')
+		return;
+	if (p.staff && k !== 'msg')
+		throw new Fail(403, 'rank', 'Это аккаунт администрации, модератору тут можно только написать');
+	if ((k === 'ban' || k === 'unban') && p.banned && p.ban_by === 'owner')
+		throw new Fail(403, 'rank', 'Этот бан выдал владелец, снять или поменять его может только он');
+}
+
+async function target(env, id, a, k) {
+	const p = await env.DB.prepare('SELECT id, nick, nkey, banned, ban_by, staff FROM players WHERE id = ?').bind(String(id || '')).first();
 	if (!p)
 		throw new Fail(404, 'none', 'Нет такого игрока');
+	if (a)
+		guard(a, p, k);
 	return p;
+}
+
+async function lastAppeal(env, p) {
+	return p.banned ? env.DB.prepare('SELECT id, st, t, reply, done FROM appeals WHERE player = ? AND ban_at = ? ORDER BY id DESC LIMIT 1').bind(p.id, p.ban_at || 0).first() : null;
+}
+
+function apOut(ap) {
+	return ap ? { st: ap.st, t: ap.t, reply: ap.reply || '', next: ap.st === 'no' ? (ap.done || ap.t) + APPEAL_GAP : 0 } : null;
+}
+
+async function appeal(req, env) {
+	const p = await me(req, env);
+	if (!p.banned)
+		throw new Fail(409, 'notban', 'Ты не в бане, апеллировать нечего');
+	const b = await body(req, 4096), m = text(b.text, 600), t = Date.now();
+	if (m.length < 10)
+		throw new Fail(400, 'text', 'Напиши хотя бы пару предложений, от 10 символов');
+	throttle('a:' + p.id, 3000);
+	const last = await lastAppeal(env, p);
+	if (last && last.st === 'open')
+		throw new Fail(409, 'open', 'Апелляция уже ждёт решения');
+	if (last && last.st === 'no' && (last.done || last.t) + APPEAL_GAP > t)
+		throw new Fail(429, 'wait', 'Новую апелляцию можно подать через ' + Math.ceil(((last.done || last.t) + APPEAL_GAP - t) / 36e5) + ' ч');
+	await env.DB.prepare('INSERT INTO appeals (player, t, ban_at, text) VALUES (?, ?, ?, ?)').bind(p.id, t, p.ban_at || 0, m).run();
+	return json({ ok: 1, ap: apOut({ st: 'open', t: t }) });
 }
 
 function cmd(env, player, k, d, by) {
@@ -425,21 +486,39 @@ async function act(req, env, a) {
 	let res = { ok: 1 }, tgt = null, info = null;
 	switch (k) {
 	case 'ban': {
-		const p = await target(env, b.id), r = text(b.r, 200) || 'без объяснений';
+		const p = await target(env, b.id, a, k), r = text(b.r, 200) || 'без объяснений';
 		await DB.prepare('UPDATE players SET banned = 1, ban_reason = ?, ban_by = ?, ban_at = ? WHERE id = ?').bind(r, a.who, t, p.id).run();
 		tgt = p.id;
 		info = { nick: p.nick, r: r };
 		break;
 	}
 	case 'unban': {
-		const p = await target(env, b.id);
-		await DB.prepare('UPDATE players SET banned = 0, ban_reason = NULL, ban_by = NULL, ban_at = NULL WHERE id = ?').bind(p.id).run();
+		const p = await target(env, b.id, a, k);
+		await DB.batch([
+			DB.prepare('UPDATE players SET banned = 0, ban_reason = NULL, ban_by = NULL, ban_at = NULL WHERE id = ?').bind(p.id),
+			DB.prepare('UPDATE appeals SET st = \'ok\', by = ?, done = ? WHERE player = ? AND st = \'open\'').bind(a.who, t, p.id)
+		]);
 		tgt = p.id;
 		info = { nick: p.nick };
 		break;
 	}
+	case 'appeal': {
+		const ap = await DB.prepare('SELECT * FROM appeals WHERE id = ?').bind(int(b.ap, 1, 9e15, 0)).first();
+		if (!ap || ap.st !== 'open')
+			throw new Fail(404, 'none', 'Нет такой открытой апелляции');
+		const p = await target(env, ap.player, a, 'unban'), ok = !!b.ok, reply = text(b.reply, 300);
+		const st = [ DB.prepare('UPDATE appeals SET st = ?, reply = ?, by = ?, done = ? WHERE id = ?').bind(ok ? 'ok' : 'no', reply || null, a.who, t, ap.id) ];
+		if (ok)
+			st.push(DB.prepare('UPDATE players SET banned = 0, ban_reason = NULL, ban_by = NULL, ban_at = NULL WHERE id = ?').bind(p.id));
+		const said = reply ? (/[.!?…)]$/.test(reply) ? reply : reply + '.') : '';
+		st.push(cmd(env, p.id, 'msg', { text: ok ? 'Апелляцию приняли, бан снят.' + (said ? ' ' + said : '') : 'Апелляцию отклонили.' + (said ? ' Ответ: ' + said : '') + ' Новую можно подать через сутки.', by: sign(a) }, a.who));
+		await DB.batch(st);
+		tgt = p.id;
+		info = { nick: p.nick, ok: ok, reply: reply };
+		break;
+	}
 	case 'rename': {
-		const p = await target(env, b.id), nick = cleanNick(b.nick);
+		const p = await target(env, b.id, a, k), nick = cleanNick(b.nick);
 		if (!nick)
 			throw new Fail(400, 'nick', NICK_RULE);
 		const key = nickKey(nick);
@@ -456,7 +535,7 @@ async function act(req, env, a) {
 	}
 	case 'reset':
 	case 'wipe': {
-		const p = await target(env, b.id), st = [
+		const p = await target(env, b.id, a, k), st = [
 			DB.prepare('UPDATE players SET ' + RESET + ' WHERE id = ?').bind(p.id),
 			DB.prepare('UPDATE events SET hidden = 1 WHERE player = ?').bind(p.id)
 		];
@@ -468,7 +547,7 @@ async function act(req, env, a) {
 		break;
 	}
 	case 'heads': {
-		const p = await target(env, b.id), n = int(b.n, -1e6, 1e6, 0);
+		const p = await target(env, b.id, a, k), n = int(b.n, -1e6, 1e6, 0);
 		if (!n)
 			throw new Fail(400, 'n', 'Сколько голов? Не ноль');
 		await DB.batch([
@@ -480,7 +559,7 @@ async function act(req, env, a) {
 		break;
 	}
 	case 'buff': {
-		const p = await target(env, b.id);
+		const p = await target(env, b.id, a, k);
 		if (BUFFS.indexOf(b.b) < 0)
 			throw new Fail(400, 'b', 'Нет такого баффа');
 		await cmd(env, p.id, 'buff', { b: b.b, by: sign(a) }, a.who).run();
@@ -489,7 +568,7 @@ async function act(req, env, a) {
 		break;
 	}
 	case 'msg': {
-		const p = await target(env, b.id), m = text(b.text, 300);
+		const p = await target(env, b.id, a, k), m = text(b.text, 300);
 		if (!m)
 			throw new Fail(400, 'text', 'Пустое сообщение');
 		await cmd(env, p.id, 'msg', { text: m, by: sign(a) }, a.who).run();
@@ -498,21 +577,21 @@ async function act(req, env, a) {
 		break;
 	}
 	case 'badge': {
-		const p = await target(env, b.id), m = text(b.text, 20);
+		const p = await target(env, b.id, a, k), m = text(b.text, 20);
 		await DB.prepare('UPDATE players SET badge = ? WHERE id = ?').bind(m || null, p.id).run();
 		tgt = p.id;
 		info = { nick: p.nick, badge: m };
 		break;
 	}
 	case 'note': {
-		const p = await target(env, b.id), m = text(b.text, 300);
+		const p = await target(env, b.id, a, k), m = text(b.text, 300);
 		await DB.prepare('UPDATE players SET note = ? WHERE id = ?').bind(m || null, p.id).run();
 		tgt = p.id;
 		info = { nick: p.nick };
 		break;
 	}
 	case 'clear': {
-		const p = await target(env, b.id);
+		const p = await target(env, b.id, a, k);
 		await DB.prepare('UPDATE players SET sus = 0 WHERE id = ?').bind(p.id).run();
 		tgt = p.id;
 		info = { nick: p.nick };
@@ -520,7 +599,13 @@ async function act(req, env, a) {
 	}
 	case 'hide':
 	case 'unhide': {
-		const id = int(b.ev, 1, 9e15, 0), r = await DB.prepare('UPDATE events SET hidden = ? WHERE id = ?').bind(k === 'hide' ? 1 : 0, id).run();
+		const id = int(b.ev, 1, 9e15, 0);
+		if (a.role !== 'owner') {
+			const o = await DB.prepare('SELECT p.staff FROM events e JOIN players p ON p.id = e.player WHERE e.id = ?').bind(id).first();
+			if (o && o.staff)
+				throw new Fail(403, 'rank', 'Это запись администрации, модератору её не скрыть');
+		}
+		const r = await DB.prepare('UPDATE events SET hidden = ? WHERE id = ?').bind(k === 'hide' ? 1 : 0, id).run();
 		if (!r.meta.changes)
 			throw new Fail(404, 'none', 'Нет такой записи');
 		tgt = String(id);
@@ -544,10 +629,11 @@ async function act(req, env, a) {
 		break;
 	}
 	case 'delete': {
-		const p = await target(env, b.id);
+		const p = await target(env, b.id, a, k);
 		await DB.batch([
 			DB.prepare('DELETE FROM events WHERE player = ?').bind(p.id),
 			DB.prepare('DELETE FROM cmds WHERE player = ?').bind(p.id),
+			DB.prepare('DELETE FROM appeals WHERE player = ?').bind(p.id),
 			DB.prepare('DELETE FROM players WHERE id = ?').bind(p.id)
 		]);
 		tgt = p.id;
@@ -602,6 +688,7 @@ async function act(req, env, a) {
 		const r = await DB.prepare('UPDATE mods SET revoked = 1 WHERE id = ?').bind(String(b.mid || '')).run();
 		if (!r.meta.changes)
 			throw new Fail(404, 'none', 'Нет такого модератора');
+		await DB.prepare('UPDATE players SET staff = NULL WHERE staff = ?').bind('mod:' + String(b.mid)).run();
 		tgt = String(b.mid);
 		break;
 	}
@@ -612,13 +699,22 @@ async function act(req, env, a) {
 	return json(res);
 }
 
-async function adminGet(env, url, a, path) {
+async function adminGet(req, env, url, a, path) {
 	const DB = env.DB;
-	if (path === 'me')
-		return json({ role: a.role, name: a.name });
+	if (path === 'me') {
+		const pid = await bindStaff(req, env, a);
+		const ap = await DB.prepare('SELECT COUNT(*) AS n FROM appeals WHERE st = \'open\'').first();
+		return json({ role: a.role, name: a.name, me: pid, appeals: ap ? ap.n : 0 });
+	}
 	if (path === 'state') {
 		const r = await DB.prepare('SELECT COUNT(*) AS players, SUM(banned) AS banned, SUM(CASE WHEN sus > 0 THEN 1 ELSE 0 END) AS sus FROM players').first();
-		return json({ reg: (await kv(env, 'reg')) !== 'off', players: r.players || 0, banned: r.banned || 0, sus: r.sus || 0 });
+		const ap = await DB.prepare('SELECT COUNT(*) AS n FROM appeals WHERE st = \'open\'').first();
+		return json({ reg: (await kv(env, 'reg')) !== 'off', players: r.players || 0, banned: r.banned || 0, sus: r.sus || 0, appeals: ap ? ap.n : 0 });
+	}
+	if (path === 'appeals') {
+		const st = [ 'open', 'ok', 'no', 'all' ].indexOf(url.searchParams.get('st')) > -1 ? url.searchParams.get('st') : 'open';
+		const r = await DB.prepare('SELECT a.id, a.player, a.t, a.ban_at, a.text, a.st, a.reply, a.by, a.done, p.nick, p.banned, p.ban_reason, p.ban_by, p.ban_at AS pban, p.staff FROM appeals a JOIN players p ON p.id = a.player WHERE (?1 = \'all\' OR a.st = ?1) ORDER BY a.id DESC LIMIT 60').bind(st).all();
+		return json({ rows: r.results });
 	}
 	if (path === 'players') {
 		const q = text(url.searchParams.get('q'), 32), key = q ? '%' + nickKey(q).replace(/[%_\\]/g, '\\$&') + '%' : '';
@@ -665,13 +761,17 @@ async function route(req, env, ctx) {
 		if (M === 'POST' && sub === 'act')
 			return act(req, env, a);
 		if (M === 'GET')
-			return adminGet(env, url, a, sub);
+			return adminGet(req, env, url, a, sub);
 		throw new Fail(405, 'method', 'Не тот метод');
 	}
 	if (M === 'POST' && path === '/v1/register')
 		return register(req, env);
 	if (M === 'POST' && path === '/v1/sync')
 		return sync(req, env);
+	if (M === 'POST' && path === '/v1/rotate')
+		return rotate(req, env);
+	if (M === 'POST' && path === '/v1/appeal')
+		return appeal(req, env);
 	if (M !== 'GET')
 		throw new Fail(405, 'method', 'Не тот метод');
 	budget('g:' + (req.headers.get('CF-Connecting-IP') || ''), 120, 60);
