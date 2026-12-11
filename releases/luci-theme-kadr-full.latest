@@ -1,6 +1,6 @@
-version=1.8.6-r2
-apk=luci-theme-kadr-full-1.8.6-r2.apk
-apk_sha256=c1a31f6f85bb3521c575ea2f15eb17393f1ab884852a8149a68b9464d50a1d70
-ipk=luci-theme-kadr-full_1.8.6-r2_all.ipk
-ipk_sha256=033b867b053452cdd97c85eca44bfd908f698b03600e96484f6138943686f363
-note=Во вкладке «Я» появилась кнопка «Сменить пропуск» · Во «Я» карточка игрока всегда сверху
+version=1.8.6-r3
+apk=luci-theme-kadr-full-1.8.6-r3.apk
+apk_sha256=b730dbb6e8a81dbe1e9ce42205db102f5b3db51561c1f9961a8f22ab3d15eeb2
+ipk=luci-theme-kadr-full_1.8.6-r3_all.ipk
+ipk_sha256=3c0742fec4e599cab3f03d9d43cfbc8aa4c1c09d68a0d73ff925c2c8e8485ed3
+note=На странице входа в LuCI боссы больше не приходят · На айфоне музыка боссов больше не играет после боя
