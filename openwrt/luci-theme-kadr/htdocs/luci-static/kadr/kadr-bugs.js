@@ -1070,7 +1070,7 @@
 
 	var state = { bugs: false, bugWalk: false, bugLook: 'color', bugVerse: false, bugMode: '', bugCount: 'normal', bugSound: true, bugNet: false };
 	var SELF = D.currentScript && D.currentScript.src ? D.currentScript.src : '';
-	var BUILD_KEY = 'kadr-luci-build', DAY = 864e5, metaLoading = false, raidLoading = false, kills = 0, squashed = 0;
+	var BUILD_KEY = 'kadr-luci-build', DAY = 864e5, metaLoading = false, raidLoading = false, raidWait = false, kills = 0, squashed = 0;
 	var DENSITY = { few: .5, normal: 1, many: 2 };
 	var theme = { acc: [63, 224, 161], light: false, shadows: true };
 	var canvas = null, ctx = null, off = null, octx = null;
@@ -1567,6 +1567,19 @@
 
 	function loadRaid() {
 		if (g.KadrRaid || raidLoading || !SELF)
+			return;
+		if (!g.L || !g.L.env) {
+			if (!raidWait && D.readyState === 'loading') {
+				raidWait = true;
+				D.addEventListener('DOMContentLoaded', function () {
+					raidWait = false;
+					if (state.bugVerse)
+						loadRaid();
+				});
+			}
+			return;
+		}
+		if (!g.L.env.sessionid)
 			return;
 		raidLoading = true;
 		var s = D.createElement('script');
