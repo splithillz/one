@@ -1,6 +1,6 @@
 version=1.8.6-r3
 apk=luci-theme-kadr-full-1.8.6-r3.apk
-apk_sha256=4cf1ba9abf53cc7bc9e589626ec3a1d408b5e99e5be6950bfca2f53b90bdc24a
+apk_sha256=b730dbb6e8a81dbe1e9ce42205db102f5b3db51561c1f9961a8f22ab3d15eeb2
 ipk=luci-theme-kadr-full_1.8.6-r3_all.ipk
-ipk_sha256=7bd39434e76243275b362b16d5d8a5bc4307e339bcae667ba91dcd20bb130965
-note=На странице входа в LuCI боссы больше не приходят
+ipk_sha256=3c0742fec4e599cab3f03d9d43cfbc8aa4c1c09d68a0d73ff925c2c8e8485ed3
+note=На странице входа в LuCI боссы больше не приходят · На айфоне музыка боссов больше не играет после боя

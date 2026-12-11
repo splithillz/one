@@ -1073,15 +1073,15 @@
 	function fade(a, to, done) {
 		g.clearInterval(a.__fade);
 		a.__fade = g.setInterval(function () {
-			var v = a.volume + (to > a.volume ? .05 : -.05);
-			if ((to > a.volume && v >= to) || (to <= a.volume && v <= to)) {
-				a.volume = to;
+			var was = a.volume, v = clamp(was + (to > was ? .05 : -.05), 0, 1);
+			if ((to > was && v >= to) || (to <= was && v <= to))
+				v = to;
+			a.volume = v;
+			if (v === to || Math.abs(a.volume - was) < .001) {
 				g.clearInterval(a.__fade);
 				if (done)
 					done();
-				return;
 			}
-			a.volume = clamp(v, 0, 1);
 		}, 60);
 	}
 
