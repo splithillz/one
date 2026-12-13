@@ -21,6 +21,7 @@
   var ready = false;
   var quick = null;         // {id, sid, name} — быстрый список
   var quickOff = false;     // быстрый список выключили сами (storage.quick === false): закладка каждый раз спрашивает
+  var tidy = true;          // storage.watched !== false: «посмотрел» убирает фильм из «смотрю» и «буду смотреть»
   var lists = null;         // [{sid, name, count, at, pub, ids: [id…] | null, dirty}] — что известно о списках
   var where = {};           // id фильма → сколько списков его содержат
   var local = {};           // id фильма → {v, at}: состояние сразу после нажатия (пока списки не сверены)
@@ -268,6 +269,30 @@
   }
   function write(add, listId, movieId) { return call(add ? 'PUT' : 'DELETE', '/watchlists/' + enc(listId) + '/movies/' + movieId); }
 
+  /* ===================== «посмотрел» убирает из «смотрю» ===================== */
+  // Списки узнаются по словам в названии: «Просмотрено», «Посмотрел», «Смотрел» — посмотренное;
+  // «Смотрю», «Буду смотреть», «Хочу посмотреть» — то, что ещё смотрят или собираются.
+  function low(s) { return String(s || '').toLowerCase().replace(/ё/g, 'е'); }
+  function isDone(name) { return /смотрел|просмотрен|watched/.test(low(name)); }
+  function isTodo(name) { var n = low(name); return !isDone(n) && /смотрю|смотрим|смотреть|watching|watch later|to watch/.test(n); }
+  async function tidyUp(row, movie, rows) {
+    if (!tidy || !isDone(row.name)) return;
+    var gone = [];
+    for (var i = 0; i < rows.length; i++) {
+      var x = rows[i];
+      if (x === row || !x.hasMovie || !isTodo(x.name)) continue;
+      var r = await write(false, x.id, movie);
+      if (r.ok) { applied(x, movie, false, rows); gone.push(x); }
+    }
+    if (!gone.length) return;
+    X.toast('Посмотрено — убрано из ' + gone.map(function (x) { return '«' + x.name + '»'; }).join(', '), 'Вернуть', async function () {
+      for (var j = 0; j < gone.length; j++) {
+        var u = await write(true, gone[j].id, movie);
+        if (u.ok) applied(gone[j], movie, true, rows);
+      }
+    });
+  }
+
   /* ===================== закладка на карточке и на странице фильма ===================== */
   function movieOf(btn) {
     var card = btn.closest('article.card');
@@ -328,6 +353,7 @@
         var u = await write(!add, q.id, id);
         if (u.ok) applied(q, id, !add, rows); else X.toast('Не получилось отменить');
       });
+      if (add) await tidyUp(q, id, rows);
     } finally {
       delete busy[id];
       btn.removeAttribute('data-kadr-busy');
@@ -572,6 +598,7 @@
             // быстрого списка ещё нет (или его удалили) — им становится выбранный; выключенный сам не включается
             if (add && !quickOff && (!quick || !quickRow(p.rows))) setQuick(row, null);
             applied(row, p.movie, add, p.rows);
+            if (add) tidyUp(row, p.movie, p.rows);
           } else { X.toast('Не получилось'); paint(); }
         });
         var tip = isQ ? 'Быстрый список. Нажми, чтобы выключить' : 'Сделать быстрым';
@@ -736,9 +763,10 @@
   X.mods.push({ sync: sync });
   X.lists = { open: function () { openPanel({ mode: 'browse' }); } };
 
-  store.get(['lists', 'quick', 'saved', 'listCur'], function (d) {
+  store.get(['lists', 'quick', 'saved', 'listCur', 'watched'], function (d) {
     d = d || {};
     on = d.lists !== false;
+    tidy = d.watched !== false;
     quick = d.quick && typeof d.quick === 'object' && d.quick.name ? d.quick : null;
     quickOff = d.quick === false;
     cur = typeof d.listCur === 'string' ? d.listCur : '';
@@ -753,6 +781,7 @@
       on = ch.lists.newValue !== false;
       sync(); // выключили — sync() сам всё забудет и уберёт кнопку; включили — начнёт сверку
     }
+    if (ch.watched) tidy = ch.watched.newValue !== false;
     if (ch.quick) {
       var v = ch.quick.newValue;
       quick = v && typeof v === 'object' && v.name ? v : null;

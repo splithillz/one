@@ -192,12 +192,14 @@
 
   /* ---------- закладки и тайминги ---------- */
   // Выключатели только пишут в storage; сами функции живут на сайте (lists.js, timings.js).
-  var flags = { lists: true, timings: true };
+  var flags = { lists: true, timings: true, watched: true };
   function renderFlags() {
     $('listsSwitch').setAttribute('aria-checked', String(flags.lists));
+    $('watchedSwitch').setAttribute('aria-checked', String(flags.watched));
+    $('watchedOpt').hidden = !flags.lists;
     $('timingsSwitch').setAttribute('aria-checked', String(flags.timings));
   }
-  ['lists', 'timings'].forEach(function (k) {
+  ['lists', 'watched', 'timings'].forEach(function (k) {
     $(k + 'Switch').addEventListener('click', function () {
       flags[k] = !flags[k];
       var o = {};
@@ -259,9 +261,9 @@
   }
 
   /* ---------- состояние ---------- */
-  store.get(['theme', 'seed', 'skin', 'menuEntry', 'diag', 'lists', 'timings'], function (d) {
+  store.get(['theme', 'seed', 'skin', 'menuEntry', 'diag', 'lists', 'timings', 'watched'], function (d) {
     d = d || {};
-    flags = { lists: d.lists !== false, timings: d.timings !== false };
+    flags = { lists: d.lists !== false, timings: d.timings !== false, watched: d.watched !== false };
     renderFlags();
     diag = d.diag || '';
     cur = { theme: d.theme || K.OFF, seed: d.seed || null };

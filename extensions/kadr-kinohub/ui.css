@@ -206,6 +206,7 @@ div.kl-empty { display: grid; justify-items: center; gap: 14px; }
   .kl-grab { height: 16px; cursor: default; pointer-events: none; }
   .kl-grab i { display: none; }
   .kl-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+  .kl-chips { flex-wrap: wrap; max-height: 30vh; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: rgb(var(--kd-s4)) transparent; }
 }
 @media (hover: hover) {
   kadr-lists .kl-ib:hover, kadr-lists .kl-chip:not(.on):hover, kadr-lists .kl-row:not(.on):hover, kadr-lists .kl-q:not(.on):hover { background: rgb(255 255 255 / .1); color: rgb(var(--kd-tx)); }
