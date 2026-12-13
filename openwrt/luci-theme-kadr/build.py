@@ -10,7 +10,7 @@ import tarfile
 import time
 
 VERSION = "1.8.6"
-RELEASE = "3"
+RELEASE = "4"
 EDITIONS = {
     "lite": {
         "name": "luci-theme-kadr",
