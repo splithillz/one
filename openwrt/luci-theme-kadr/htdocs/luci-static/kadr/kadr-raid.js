@@ -1053,6 +1053,7 @@
 					var a = new Audio(URL.createObjectURL(new Blob([ b ], { type: 'audio/mpeg' })));
 					a.loop = true;
 					a.volume = 0;
+					a.__fixed = a.volume > 0;
 					a.__name = name;
 					return a;
 				}).catch(function () { delete TRACKS[name]; return null; });
@@ -1060,9 +1061,8 @@
 				if (!a || !F || muted || track() !== name)
 					return;
 				AUD = a;
-				var p = a.play();
-				if (p && p.catch)
-					p.catch(function () {});
+				route();
+				vol(a, 0);
 				fade(a, .5);
 			});
 		}
@@ -1070,14 +1070,75 @@
 			hush(AUD);
 	}
 
+	var MIX = null;
+
+	function vol(a, v) {
+		var p = a.__gain ? a.__gain.gain : null;
+		if (v !== undefined) {
+			if (p)
+				p.value = v;
+			else
+				a.volume = v;
+		}
+		return p ? p.value : a.volume;
+	}
+
+	function route() {
+		var a = AUD;
+		if (!a || !F || muted)
+			return;
+		if (a.paused) {
+			var p = a.play();
+			if (p && p.catch)
+				p.catch(function () {});
+		}
+		if (!a.__fixed)
+			return;
+		if (MIX === null) {
+			var AC = g.AudioContext || g.webkitAudioContext;
+			try {
+				MIX = AC ? new AC() : false;
+			}
+			catch (e) {
+				MIX = false;
+			}
+		}
+		if (!MIX)
+			return;
+		if (MIX.state !== 'running') {
+			var r = MIX.resume();
+			if (r && r.then)
+				r.then(function () {
+					if (MIX.state === 'running')
+						route();
+				}, function () {});
+			return;
+		}
+		if (a.__gain)
+			return;
+		try {
+			var gn = MIX.createGain();
+			gn.gain.value = .5;
+			MIX.createMediaElementSource(a).connect(gn);
+			gn.connect(MIX.destination);
+			a.__gain = gn;
+		}
+		catch (e) {
+			a.__fixed = false;
+		}
+	}
+
+	[ 'pointerdown', 'pointerup', 'touchend', 'click', 'keydown' ].forEach(function (n) {
+		D.addEventListener(n, route, true);
+	});
+
 	function fade(a, to, done) {
 		g.clearInterval(a.__fade);
 		a.__fade = g.setInterval(function () {
-			var was = a.volume, v = clamp(was + (to > was ? .05 : -.05), 0, 1);
+			var was = vol(a), v = clamp(was + (to > was ? .05 : -.05), 0, 1);
 			if ((to > was && v >= to) || (to <= was && v <= to))
 				v = to;
-			a.volume = v;
-			if (v === to || Math.abs(a.volume - was) < .001) {
+			if (Math.abs(vol(a, v) - was) < .001 || v === to) {
 				g.clearInterval(a.__fade);
 				if (done)
 					done();
@@ -2945,11 +3006,6 @@
 	function press(x, y, ev, covered) {
 		if (covered || !active())
 			return false;
-		if (F && AUD && AUD.paused && !muted) {
-			var p = AUD.play();
-			if (p && p.catch)
-				p.catch(function () {});
-		}
 		var G = F ? F.lastG : lastG;
 		if (raid.sw && G)
 			for (var i = 0; i < G.sites.length; i++) {
