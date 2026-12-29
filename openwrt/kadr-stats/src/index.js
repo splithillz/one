@@ -11,12 +11,12 @@ const CORS = {
 	'Access-Control-Max-Age': '86400'
 };
 const HEADS = 'CASE WHEN base IS NULL THEN heads ELSE MIN(heads, MAX(0, base + calc)) END';
-const PUB = 'id, nick, badge, ' + HEADS + ' AS h, lvl, wins, losses, earned, lost, best, k_anus, k_kumys, k_rkn, k_spider, bugs, shot, spins, jacks, triples, slot, buys, seen, created, mode';
+const PUB = 'id, nick, badge, ' + HEADS + ' AS h, lvl, prestige, wins, losses, earned, lost, best, k_anus, k_kumys, k_rkn, k_spider, bugs, shot, spins, jacks, triples, slot, buys, seen, created, mode';
 const TOP = {
 	heads: 'h DESC, wins DESC',
 	wins: 'wins DESC, h DESC',
 	bugs: '(bugs + shot) DESC, h DESC',
-	lvl: 'lvl DESC, wins DESC',
+	lvl: 'prestige DESC, lvl DESC, wins DESC',
 	slot: 'jacks DESC, slot DESC',
 	best: 'best DESC, wins DESC'
 };
@@ -28,7 +28,7 @@ const SORT = {
 	sus: 'sus DESC, seen DESC',
 	banned: 'banned DESC, ban_at DESC'
 };
-const RESET = 'wins = 0, losses = 0, earned = 0, spent = 0, lost = 0, best = 0, k_anus = 0, k_kumys = 0, k_rkn = 0, k_spider = 0, bugs = 0, shot = 0, spins = 0, jacks = 0, triples = 0, slot = 0, buys = 0, base = NULL, calc = 0, sus = 0, fight_at = 0';
+const RESET = 'wins = 0, losses = 0, earned = 0, spent = 0, lost = 0, best = 0, k_anus = 0, k_kumys = 0, k_rkn = 0, k_spider = 0, bugs = 0, shot = 0, spins = 0, jacks = 0, triples = 0, slot = 0, buys = 0, base = NULL, calc = 0, sus = 0, fight_at = 0, prestige = 0';
 const OWNER = [ 'delete', 'gift', 'reg', 'season', 'modadd', 'moddel' ];
 const APPEAL_GAP = 864e5;
 const NICK_RULE = 'Ник от 2 до 16 символов: буквы, цифры, пробел, точка, дефис или подчёркивание. Начинается и кончается буквой или цифрой';
@@ -218,8 +218,9 @@ function judge(item, D, t, gap) {
 		const b = BOSS.indexOf(d.b) > -1 ? d.b : null;
 		if (!b)
 			return null;
-		const w = !!d.w, l = int(d.l, 0, 9999), h = w ? int(d.h, 0, 6 + l) : int(d.h, -1e8, 0);
-		const x = [ 'kol', 'vpn', 'spare' ].indexOf(d.x) > -1 ? d.x : null, s = x === 'spare' ? int(d.s, 0, 3 + l) : 0;
+		const mult = 1 + 0.15 * (D.prestige || 0);
+		const w = !!d.w, l = int(d.l, 0, 9999), h = w ? int(d.h, 0, Math.ceil((6 + l) * mult) + 2) : int(d.h, -1e8, 0);
+		const x = [ 'kol', 'vpn', 'spare' ].indexOf(d.x) > -1 ? d.x : null, s = x === 'spare' ? int(d.s, 0, Math.ceil((3 + l) * mult) + 2) : 0;
 		const u = Array.isArray(d.u) ? BUFFS.filter((k) => d.u.indexOf(k) > -1) : [];
 		const out = { b: b, w: w ? 1 : 0, l: l, h: h, x: x, s: s, u: u, sec: int(d.sec, 0, 36000) };
 		if (t - D.fight_at < gap) {
@@ -240,6 +241,16 @@ function judge(item, D, t, gap) {
 		}
 		D.calc += h + s;
 		return [ out, 1 ];
+	}
+	case 'prestige': {
+		const pr = int(d.p, 1, 99), l = int(d.l, 0, 9999), h = int(d.h, 0, 1e8);
+		if (l < 14 || pr !== (D.prestige || 0) + 1) {
+			D.sus |= 4;
+			return [ { p: pr, l: l, h: h, z: 1 }, 0 ];
+		}
+		D.prestige = pr;
+		D.calc -= h;
+		return [ { p: pr, l: l, h: h }, 1 ];
 	}
 	case 'buy': {
 		const i = typeof d.i === 'string' && /^[a-z0-9:]{2,32}$/.test(d.i) ? d.i : null;
@@ -293,7 +304,7 @@ async function sync(req, env) {
 			fresh.push(it);
 		}
 	}
-	const D = { wins: 0, losses: 0, earned: 0, spent: 0, lost: 0, best: p.best, k_anus: 0, k_kumys: 0, k_rkn: 0, k_spider: 0, bugs: 0, shot: 0, spins: 0, jacks: 0, triples: 0, slot: 0, buys: 0, calc: 0, sus: p.sus, fight_at: p.fight_at };
+	const D = { wins: 0, losses: 0, earned: 0, spent: 0, lost: 0, best: p.best, k_anus: 0, k_kumys: 0, k_rkn: 0, k_spider: 0, bugs: 0, shot: 0, spins: 0, jacks: 0, triples: 0, slot: 0, buys: 0, calc: 0, sus: p.sus, fight_at: p.fight_at, prestige: p.prestige || 0 };
 	const rows = [];
 	if (!p.banned && fresh.length) {
 		const known = new Set((await env.DB.prepare('SELECT uid FROM events WHERE player = ? AND uid IN (SELECT value FROM json_each(?))').bind(p.id, JSON.stringify(fresh.map((e) => e.u))).all()).results.map((r) => r.uid));
@@ -327,12 +338,14 @@ async function sync(req, env) {
 		if (heads > base + calc + 30)
 			D.sus |= 1;
 	}
+	if (s && s.pr !== undefined && int(s.pr, 0, 99) > D.prestige)
+		D.sus |= 4;
 	const ack = Math.max(p.ack, int(b.ack, 0, 9e15, 0));
-	const changed = rows.length || heads !== p.heads || lvl !== p.lvl || gw !== p.gw || gl !== p.gl || mode !== p.mode || ver !== p.ver || base !== p.base || D.sus !== p.sus || ack !== p.ack || t - p.seen > 3e5;
+	const changed = rows.length || heads !== p.heads || lvl !== p.lvl || gw !== p.gw || gl !== p.gl || mode !== p.mode || ver !== p.ver || base !== p.base || D.sus !== p.sus || D.prestige !== (p.prestige || 0) || ack !== p.ack || t - p.seen > 3e5;
 	if (changed) {
 		const st = rows.map((r) => env.DB.prepare('INSERT OR IGNORE INTO events (player, uid, t, ct, k, d, feed) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(p.id, r[0], t, r[1], r[2], r[3], r[4]));
-		st.push(env.DB.prepare('UPDATE players SET seen = ?, heads = ?, base = ?, calc = calc + ?, lvl = ?, gw = ?, gl = ?, mode = ?, ver = ?, wins = wins + ?, losses = losses + ?, earned = earned + ?, spent = spent + ?, lost = lost + ?, best = ?, k_anus = k_anus + ?, k_kumys = k_kumys + ?, k_rkn = k_rkn + ?, k_spider = k_spider + ?, bugs = bugs + ?, shot = shot + ?, spins = spins + ?, jacks = jacks + ?, triples = triples + ?, slot = slot + ?, buys = buys + ?, fight_at = ?, sus = ?, ack = ? WHERE id = ?')
-			.bind(t, heads, base === undefined ? null : base, D.calc, lvl, gw, gl, mode || null, ver || null, D.wins, D.losses, D.earned, D.spent, D.lost, D.best, D.k_anus, D.k_kumys, D.k_rkn, D.k_spider, D.bugs, D.shot, D.spins, D.jacks, D.triples, D.slot, D.buys, D.fight_at, D.sus, ack, p.id));
+		st.push(env.DB.prepare('UPDATE players SET seen = ?, heads = ?, base = ?, calc = calc + ?, lvl = ?, prestige = ?, gw = ?, gl = ?, mode = ?, ver = ?, wins = wins + ?, losses = losses + ?, earned = earned + ?, spent = spent + ?, lost = lost + ?, best = ?, k_anus = k_anus + ?, k_kumys = k_kumys + ?, k_rkn = k_rkn + ?, k_spider = k_spider + ?, bugs = bugs + ?, shot = shot + ?, spins = spins + ?, jacks = jacks + ?, triples = triples + ?, slot = slot + ?, buys = buys + ?, fight_at = ?, sus = ?, ack = ? WHERE id = ?')
+			.bind(t, heads, base === undefined ? null : base, D.calc, lvl, D.prestige, gw, gl, mode || null, ver || null, D.wins, D.losses, D.earned, D.spent, D.lost, D.best, D.k_anus, D.k_kumys, D.k_rkn, D.k_spider, D.bugs, D.shot, D.spins, D.jacks, D.triples, D.slot, D.buys, D.fight_at, D.sus, ack, p.id));
 		await env.DB.batch(st);
 	}
 	const cmds = (await env.DB.prepare("SELECT id, k, d FROM cmds WHERE id > ? AND (player = ? OR (player = '*' AND t >= ?)) ORDER BY id LIMIT 20").bind(ack, p.id, p.created).all()).results.map((c) => {
@@ -364,7 +377,7 @@ async function top(env, url) {
 
 function pub(r) {
 	return {
-		id: r.id, n: r.nick, b: r.badge || null, h: r.h, lvl: r.lvl, w: r.wins, lo: r.losses, e: r.earned, x: r.lost, best: r.best,
+		id: r.id, n: r.nick, b: r.badge || null, h: r.h, lvl: r.lvl, pr: r.prestige || 0, w: r.wins, lo: r.losses, e: r.earned, x: r.lost, best: r.best,
 		k: { anus: r.k_anus, kumys: r.k_kumys, rkn: r.k_rkn, spider: r.k_spider },
 		bg: r.bugs, sh: r.shot, sp: r.spins, j: r.jacks, t3: r.triples, sl: r.slot, buys: r.buys, s: r.seen, c: r.created, m: r.mode || null
 	};
