@@ -126,6 +126,13 @@ npx wrangler d1 execute kadr-stats --remote --file migrate-1.8.6.sql
 npx wrangler deploy
 ```
 
+Обновление с 1.8.6 для `luci-theme-kadr 1.8.7` (добавляет колонку `prestige` в `players`): сначала миграция базы, потом новый код.
+
+```sh
+npx wrangler d1 execute kadr-stats --remote --file migrate-1.8.7.sql
+npx wrangler deploy
+```
+
 Чтобы клиент ходил на новый адрес, поменяй `STATS` в `luci-theme-kadr/htdocs/luci-static/kadr/kadr-raid.js` и пересобери тему.
 
 ### Ключ владельца
