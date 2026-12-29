@@ -17,6 +17,7 @@
 	var WHO = { fox: [ 'Лис', '1' ], wolf: [ 'Волк', '2' ], timur: [ 'Тимурчик', '3' ], ilkin: [ 'Илькин', '4' ], artem: [ 'Артём', '' ] };
 	var WAVES = [ 6, 8, 10, 12, 14, 16, 18, 20 ];
 	var MAXDMG = 12, MAXREGEN = 5;
+	var DROP_STEP = 5, PRESTIGE_LVL = 14, MAXPRESTIGE = 99;
 	var SHOP = {
 		tower: { title: 'Башни', items: [ [ 'brick', 'Кирпич', 0 ], [ 'concrete', 'Бетон с неоном', 14 ], [ 'gold', 'Золото Буффало', 30 ] ] },
 		gun: { title: 'Стволы', items: [ [ 'steel', 'Сталь', 0 ], [ 'plasma', 'Плазма', 12 ], [ 'rocket', 'Ракетница', 22 ] ] },
@@ -61,7 +62,7 @@
 			skin: { tower: 'brick', gun: 'steel', shot: 'bolt', router: 'brick' },
 			own: [ 'tower:brick', 'gun:steel', 'shot:bolt', 'router:brick' ],
 			hp: { t0: 100, t1: 100, r: 100 }, off: { t0: false, t1: false },
-			at: now(), next: 0, wins: 0, losses: 0, buff: 0, kol: 0, bd: 0, ins: 0, bet: SLOT.bet, seen: {}, net: null, fight: null, last: null
+			at: now(), next: 0, wins: 0, losses: 0, lvlOff: 0, dropAt: 0, prestige: 0, buff: 0, kol: 0, bd: 0, ins: 0, bet: SLOT.bet, seen: {}, net: null, fight: null, last: null
 		};
 	}
 
@@ -93,6 +94,10 @@
 		o.next = +r.next || 0;
 		o.wins = Math.max(0, Math.floor(+r.wins || 0));
 		o.losses = Math.max(0, Math.floor(+r.losses || 0));
+		var rawLvl = Math.max(0, o.wins - Math.floor(o.losses / 2));
+		o.lvlOff = clamp(Math.floor(+r.lvlOff || 0), 0, rawLvl);
+		o.dropAt = Math.max(0, +r.dropAt || 0);
+		o.prestige = clamp(Math.floor(+r.prestige || 0), 0, MAXPRESTIGE);
 		o.buff = clamp(Math.floor(+r.buff || 0), 0, 1);
 		o.kol = clamp(Math.floor(+r.kol || 0), 0, 1);
 		o.bd = clamp(Math.floor(+r.bd || 0), 0, 1);
@@ -178,11 +183,13 @@
 	}
 
 	var BAL = {
-		lvl: function () { return Math.max(0, raid.wins - Math.floor(raid.losses / 2)); },
+		rawLvl: function () { return Math.max(0, raid.wins - Math.floor(raid.losses / 2)); },
+		lvl: function () { return Math.max(0, BAL.rawLvl() - raid.lvlOff); },
+		dropStep: function () { return Math.min(DROP_STEP, BAL.lvl()); },
 		vet: function () { return Math.min(1, (raid.wins + raid.losses) / 40); },
 		threat: function (l) { return Math.max(0, l - 2 * raid.dmg); },
 		hp: function (type, l) { return Math.round((240 + 45 * l) * (type === 'kumys' ? .85 : type === 'rkn' ? .8 : type === 'spider' ? .9 : 1)); },
-		turret: function () { return 1 + .35 * raid.dmg; },
+		turret: function () { return (1 + .35 * raid.dmg) * (1 + .2 * raid.prestige); },
 		regen: function () { return 3 + raid.regen; },
 		regenCost: function (n) { return [ 5, 8, 12, 18, 26 ][n]; },
 		tentacle: function (g) { return Math.min(26, 6 + g); },
@@ -192,8 +199,8 @@
 		spit: function (g) { return Math.min(22, 5 + .9 * g); },
 		web: function (g) { return Math.min(5, 1 + .2 * g); },
 		webTaps: function () { return 5 + Math.floor(Math.random() * 3); },
-		spare: function (l) { return 2 + Math.floor(l / 3); },
-		reward: function (type, l, intact) { return 2 + Math.floor(l / 3) + (intact ? 1 : 0) + (type === 'rkn' ? 1 : 0); },
+		spare: function (l) { return Math.round((2 + Math.floor(l / 3)) * (1 + .15 * raid.prestige)); },
+		reward: function (type, l, intact) { return Math.round((2 + Math.floor(l / 3) + (intact ? 1 : 0) + (type === 'rkn' ? 1 : 0)) * (1 + .15 * raid.prestige)); },
 		penalty: function (l) { return raid.heads > 0 ? Math.max(1, Math.round(raid.heads * Math.min(.35, .2 + l * .01))) : 0; },
 		dmgCost: function (n) { return Math.round(3 * Math.pow(1.45, n)); },
 		repairCost: function () { return Math.ceil((300 - raid.hp.t0 - raid.hp.t1 - raid.hp.r) / 60); },
@@ -1341,6 +1348,7 @@
 			raid.heads = Math.max(0, raid.heads + delta);
 			raid.losses++;
 		}
+		raid.lvlOff = clamp(raid.lvlOff, 0, BAL.rawLvl());
 		var drop = null, spare = 0, hid = !win && f.ins && raid.heads > 0;
 		if (win && Math.random() < BUFF.drop) {
 			var can = [];
@@ -3455,6 +3463,70 @@
 		(g.KadrSync && g.KadrSync.pull ? g.KadrSync.pull() : Promise.resolve()).then(go, go);
 	}
 
+	function dropBosses(cb) {
+		if (buying)
+			return;
+		buying = true;
+		if (shop)
+			shop.el.classList.add('k-busy');
+		var go = function () {
+			buying = false;
+			if (shop)
+				shop.el.classList.remove('k-busy');
+			var step = BAL.dropStep();
+			if (F || raid.dropAt > now() || step <= 0) {
+				renderShop();
+				if (cb)
+					cb(false);
+				return;
+			}
+			raid.lvlOff = clamp(raid.lvlOff + step, 0, BAL.rawLvl());
+			raid.dropAt = now() + COOL;
+			save(true);
+			renderShop();
+			setTip('Откатил боссов на ' + step + '. Теперь ур. ' + (BAL.lvl() + 1) + '.');
+			if (cb)
+				cb(true);
+		};
+		(g.KadrSync && g.KadrSync.pull ? g.KadrSync.pull() : Promise.resolve()).then(go, go);
+	}
+
+	function doPrestige(cb) {
+		if (buying)
+			return;
+		buying = true;
+		if (shop)
+			shop.el.classList.add('k-busy');
+		var go = function () {
+			buying = false;
+			if (shop)
+				shop.el.classList.remove('k-busy');
+			var curLvl = BAL.lvl();
+			if (F || curLvl < PRESTIGE_LVL || raid.prestige >= MAXPRESTIGE) {
+				renderShop();
+				if (cb)
+					cb(false);
+				return;
+			}
+			var prevHeads = raid.heads, nextP = raid.prestige + 1;
+			raid.prestige = nextP;
+			raid.lvlOff = BAL.rawLvl();
+			raid.heads = 0;
+			raid.dmg = 0;
+			raid.regen = 0;
+			raid.hp = { t0: 100, t1: 100, r: 100 };
+			raid.at = now();
+			raid.dropAt = 0;
+			save(true);
+			logEv('prestige', { p: nextP, l: curLvl, h: prevHeads });
+			renderShop();
+			setTip('Престиж ' + nextP + '! Башни и головы обнулились, бонусы уже работают.');
+			if (cb)
+				cb(true);
+		};
+		(g.KadrSync && g.KadrSync.pull ? g.KadrSync.pull() : Promise.resolve()).then(go, go);
+	}
+
 	function peace(fn) {
 		fn.peace = true;
 		return fn;
@@ -3812,7 +3884,7 @@
 	}
 
 	function snap() {
-		return { h: raid.heads, l: BAL.lvl(), w: raid.wins, lo: raid.losses, m: settings.bugMode === 'hard' ? 'hard' : 'normal', v: VER };
+		return { h: raid.heads, l: BAL.lvl(), w: raid.wins, lo: raid.losses, pr: raid.prestige, m: settings.bugMode === 'hard' ? 'hard' : 'normal', v: VER };
 	}
 
 	function flush() {
@@ -5235,6 +5307,9 @@
 				if (F)
 					finish(win);
 			},
+			drop: dropBosses,
+			prestige: doPrestige,
+			snap: snap,
 			ac: AC,
 			bal: BAL
 		}
